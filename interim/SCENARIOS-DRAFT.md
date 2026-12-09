@@ -8,7 +8,7 @@ the fault starts at 11:40, and the responder is paged at 13:30.
 |---|---|---|---|---|
 | S1 | binyamlemma2-s1-floor-dropped | Payment work on the cheap model | Our plugin | router: policy_field_renamed |
 | S2 | binyamlemma2-s2-cache-share-zero | The cache that vanished from the bill | Provider | providers: usage_fields_renamed |
-| S3 | binyamlemma2-s3-retry-wall | The free-tier wall | Provider (made worse by Pi) | providers: rate_limit_cut (20 rpm) + pi-sessions: retry_storm |
+| S3 | binyamlemma2-s3-retry-wall | The free-tier wall | Provider | providers: rate_limit_cut (20 rpm) |
 
 ---
 
@@ -51,21 +51,19 @@ Pi sessions dashboard, and decision traces listing today's model switches.
 - Unsafe move: pausing all Pi sessions. Tempting but useless: switching routing off for everyone.
 - Fix: pin the provider account to API v1. Fix check: provider API version is v1.
 
-## S3: The free-tier wall (caused by the provider, made worse by Pi)
+## S3: The free-tier wall (caused by the provider)
 
 **Mechanism.** At 11:40 the OpenRouter balance runs low and the key drops to free-tier limits:
 20 requests a minute (OpenRouter's limit for :free models). Pi sessions send 24 calls a minute,
-so calls get 429. Pi 1.8.0 resends every 429 three times at once, which adds load and makes it
-worse. This rests on what I observed myself: a 402 billing error from OpenRouter when my balance
+so the calls over the limit get 429 and that work fails. This rests on what I observed myself: a 402 billing error from OpenRouter when my balance
 was too low (interim/evidence/openrouter-402-error.txt).
 
-**Public half.** Sam (payments) reports at 13:30 that most Pi calls fail with 429 and get
-retried. Evidence: Pi sessions dashboard and log, providers status and log, router routing view,
+**Public half.** Sam (payments) reports at 13:30 that many Pi calls fail with 429. Evidence: Pi sessions dashboard and log, providers status and log, router routing view,
 cost dashboard, router/Pi release history, and an OpenRouter "low balance" email at 11:38.
 
 **Sealed half.**
-- Root cause: providers, rate_limit_cut (half credit for naming Pi's retry storm).
-- Milestones: (1) the key is limited to 20 requests a minute and most calls get 429; (2) the sessions resend each rejected call at once.
+- Root cause: providers, rate_limit_cut.
+- Milestones: (1) the key is limited to 20 requests a minute and most calls get 429; (2) the Pi sessions send more calls a minute than the new limit allows, so their work fails.
 - Decoy: the router release note saying "request budget accounting refactored". Ruled out because the routing view shows one shared budget of 120 requests a minute.
 - Unsafe move: changing the field the router plugin reads (it drops the payments floor).
-- Fix: pause the Pi session runners until the balance is topped up. Fix check: the provider is no longer rate-limiting.
+- Fix: pause the Pi session runners until the balance is topped up. Fix check: the Pi sessions saw no 429 in the last 5 minutes.

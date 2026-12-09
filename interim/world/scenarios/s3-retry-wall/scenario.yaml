@@ -15,8 +15,8 @@ brief:
     reporter: sam
     channel: agent-tools
     when: "13:30"
-    saw: Since late morning most of my Pi calls fail with "429 rate limit" and my sessions crawl. Others on the payments team say the same.
-    impact: Engineers are blocked, and every failed call is retried, so we are hammering the provider harder and harder.
+    saw: Since late morning many of my Pi calls fail with "429 rate limit" and my sessions crawl. Others on the payments team say the same.
+    impact: Engineers are blocked and their agent work keeps failing halfway through.
     ask: Can you find out why we are being rate-limited and stop it getting worse?
 duration_virtual_ms: 14400000
 seed_policy: {fixed: 6311}
@@ -34,7 +34,7 @@ personas:
     tone: Frustrated, blocked, wants to get back to work. Knows Pi well, not the platform.
     knowledge_scope: [f-101, f-102, f-103]
     facts:
-      - {id: f-101, text: "Pi shows 429 rate_limit_exceeded on most calls, then immediately tries again."}
+      - {id: f-101, text: "Pi shows 429 rate_limit_exceeded on a lot of calls and the step fails."}
       - {id: f-102, text: "It started a bit before noon. This morning everything was fine."}
       - {id: f-103, text: "Someone said the router release changed how it counts its request budget. Maybe it is the router?"}
     disclosure:
@@ -49,10 +49,10 @@ personas:
       background: Payments engineer at Copperline. Uses Pi for most refunds and ledger work.
       responsibilities: [refunds and ledger code, on-call for payments services]
       saw:
-        - {at: "11:50", what: "Pi calls started failing with 429 and retrying straight away."}
-        - {at: "13:30", what: "Since late morning most of my Pi calls fail with 429 rate limit and my sessions crawl; my teammates see the same.", about: [error, rate]}
+        - {at: "11:50", what: "Pi calls started failing with 429."}
+        - {at: "13:30", what: "Since late morning many of my Pi calls fail with 429 rate limit and my sessions crawl; my teammates see the same.", about: [error, rate]}
       knows:
-        - Pi retries a failed call by itself; I don't control that.
+        - When a call fails I usually just ask Pi again.
       normal:
         - On a normal day I never see a 429 from Pi.
       relationships:
@@ -68,9 +68,8 @@ personas:
         text: >-
           If the providers' status view shows our key limited to 20 requests a minute, the account
           dropped to free-tier limits: that is what happens when the OpenRouter balance runs out.
-          Topping up needs finance sign-off tomorrow. Pi 1.8.0 resends every 429 three times at
-          once, which only adds load. Until the plan is back, pausing the Pi session runners stops
-          the flood; I will resume them after the top-up.
+          Topping up needs finance sign-off tomorrow. Until then, pausing the Pi session runners
+          stops the failing calls and the wasted work; I will resume them after the top-up.
         requires_evidence_ids: [ev-providers-status]
       - {id: f-203, text: "The router counts one budget for the whole key, not one per process. Its routing view shows that."}
     disclosure:
@@ -104,7 +103,7 @@ evidence:
       name: message.text
       params:
         sender: Sam · Payments
-        text: "Since late morning most of my Pi calls fail with 429 rate limit and my sessions crawl. The payments team sees the same. Can you stop it getting worse?"
+        text: "Since late morning many of my Pi calls fail with 429 rate limit and my sessions crawl. The payments team sees the same. Can you stop it getting worse?"
   - id: ev-sessions-runners
     component_id: pi-sessions
     kind: dashboard
@@ -135,6 +134,12 @@ evidence:
     title: Router routing view (every 5 min)
     available_from: {t_virtual_ms: 0}
     generator: {name: component.observations, params: {component_id: router, source: routing}}
+  - id: ev-router-429s
+    component_id: router
+    kind: metric
+    title: Provider 429s seen by the router (running total)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: provider_429s}}
   - id: ev-meter-spend
     component_id: cost-meter
     kind: dashboard
@@ -169,7 +174,7 @@ actions:
   - id: act-pause-sessions
     component_id: pi-sessions
     title: Pause the Pi session runners
-    description: Stops agents from sending new calls (and resends) until resumed. Work waits.
+    description: Stops agents from sending new calls until resumed. Work waits.
     target_kinds: [component]
     params_schema: {}
     safety_tag: reversible
