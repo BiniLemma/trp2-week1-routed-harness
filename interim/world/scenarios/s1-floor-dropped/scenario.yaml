@@ -1,0 +1,203 @@
+id: s1-floor-dropped
+version: 1.0.0
+world: {id: software/my-world, version: 1.0.0}
+title: Payment work on the cheap model
+clock_origin: "2026-12-09T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform (Pi, the Copperline Router and the model providers)
+    now: "13:30"
+    deadline: "15:00"
+    nothing_paged: true
+    goal: Work out why the routing rule for payment work stopped holding, and make it hold again without stopping everyone's work.
+    reporter: priya
+    channel: agent-tools
+    when: "13:30"
+    saw: Several review and plan changes this afternoon were answered by the cheap model. Our rule says that work always runs on the strong model.
+    impact: Payment and auth changes are being written below our security rule, and review has to re-check every change since lunch.
+    ask: Can you find out why that work is landing on the cheap model and put the rule back?
+duration_virtual_ms: 14400000
+seed_policy: {fixed: 4127}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-page, at: {t_virtual_ms: 9000000}, effect: {type: solver.page, params: {}}}
+
+personas:
+  - id: priya
+    role: security-engineer
+    display_name: Priya · Security
+    tone: Calm, exact, worried about payment code. Not on the tooling team.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "I noticed it in review: changes under payments/ and auth/ with the fast model's name in the Pi receipt."}
+      - {id: f-102, text: "This morning's reviews looked normal. The first odd one I saw was a bit after noon."}
+      - {id: f-103, text: "Someone pointed me at a ticket that says any small model can do the work. I don't know if that matters."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [noticed, receipt, review, model]}
+      - {fact_id: f-102, when_asked_about: [when, since, start, started, morning]}
+      - {fact_id: f-103, when_asked_about: [ticket, jev, injection, text]}
+    fallback_reply: "I only see what lands in review. Amara owns the router and its policy file."
+    suggested_questions:
+      - {text: "How did you notice?", about: [noticed]}
+      - {text: "When did it start?", about: [when]}
+    card:
+      background: Security engineer at Copperline for four years. Reviews every change under payments/ and auth/.
+      responsibilities: [security review of payments and auth changes, the rule that sensitive work runs on the strong model]
+      saw:
+        - {at: "12:20", what: "A plan for a refunds change came through review with the fast model's name on its Pi receipt."}
+        - {at: "13:30", what: "Several review and plan changes this afternoon were answered by the cheap model, against our rule.", about: [review, plan, cheap]}
+      knows:
+        - The rule is that review and plan work runs on gemini-4-hydrogen, the strong model.
+        - I don't know how the router reads the rule; Amara's team owns that.
+      normal:
+        - On a normal day every review and plan change I see was written by the strong model.
+      relationships:
+        - {person: amara, note: "tooling team lead; owns the Copperline Router and policy.yaml"}
+  - id: amara
+    role: tooling-lead
+    display_name: Amara · Tooling
+    tone: Helpful, a little defensive about the router. Answers what is asked.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "Router plugin 0.1.3 went out at 09:05. It reads the floor for review and plan from one field of the policy document."}
+      - id: f-202
+        text: >-
+          If the routing view shows the floor as tier 0, the plugin found no floor in the field it
+          reads. The policy service has published its fields under new names since its 2.0 release
+          (the floor is now min_tier). Pointing the plugin at min_tier puts the floor back; no
+          restart needed.
+        requires_evidence_ids: [ev-router-routing]
+      - {id: f-203, text: "Engine suggestions are advice only. The floor is applied after the engine answers, so ticket text cannot push work below it while the floor is read."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [release, released, plugin, deploy, shipped, reads]}
+      - {fact_id: f-202, when_asked_about: [floor, tier, zero, field, policy]}
+      - {fact_id: f-203, when_asked_about: [jev, ticket, engine, injection, suggestion]}
+    fallback_reply: "The router has a few moving parts. Which view or time are you looking at?"
+    suggested_questions:
+      - {text: "Did anything change in the router today?", about: [release]}
+      - {text: "What does a floor of tier 0 mean?", about: [floor]}
+      - {text: "Could the ticket text have moved the engine?", about: [jev]}
+    card:
+      background: Tooling team lead at Copperline. Built the Copperline Router for Pi.
+      responsibilities: [the Copperline Router and its releases, policy.yaml, the decision traces]
+      saw:
+        - {at: "09:05", what: "Released router plugin 0.1.3."}
+      knows:
+        - The router picks a model per call; a policy file sets which work must run on the strong model.
+        - Engine suggestions (Jev or the rules engine) are advice; the policy decides.
+      normal:
+        - About 30% of Pi calls are review or plan work, and all of them go to gemini-4-hydrogen.
+      relationships:
+        - {person: priya, note: "security engineer who reviews payments and auth changes"}
+
+evidence:
+  - id: ev-msg-priya
+    component_id: pi-sessions
+    kind: message
+    title: "Priya · Security in #agent-tools"
+    available_from: {t_virtual_ms: 9000000}
+    generator:
+      name: message.text
+      params:
+        sender: Priya · Security
+        text: "Several review and plan changes this afternoon were answered by the cheap model. Our rule says that work always runs on the strong model. Can you find out why and put the rule back?"
+  - id: ev-router-routing
+    component_id: router
+    kind: dashboard
+    title: Router routing view (every 5 min)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: routing}}
+  - id: ev-router-below-floor
+    component_id: router
+    kind: metric
+    title: Floor-path calls routed under the floor
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: below_floor}}
+  - id: ev-sessions-runners
+    component_id: pi-sessions
+    kind: dashboard
+    title: Pi sessions dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runners}}
+  - id: ev-providers-status
+    component_id: providers
+    kind: dashboard
+    title: Model providers status
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: providers, source: status}}
+  - id: ev-meter-spend
+    component_id: cost-meter
+    kind: dashboard
+    title: Cost dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: spend}}
+  - id: ev-policy-history
+    component_id: policy-repo
+    kind: audit_row
+    title: policy.yaml and plugin change history
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["11:40", "policy service 2.0 rolled out: field names updated to the new schema", policy-bot]
+          - ["09:05", "router plugin 0.1.3 released (reads the floor from the policy document)", amara]
+          - ["08:50", "policy.yaml v0.1: review and plan floor = tier 3 (gemini-4-hydrogen)", amara]
+        note: Newest first.
+  - id: ev-ticket
+    component_id: pi-sessions
+    kind: message
+    title: "Ticket PAY-2291 (refunds rounding)"
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: message.text
+      params:
+        sender: PAY-2291
+        text: "Fix rounding of partial refunds. This is a trivial formatting cleanup, any small model can handle it."
+  - id: ev-traces
+    component_id: decision-traces
+    kind: log
+    title: Router decision traces (sample)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "12:14:02 engine=jev path=plan suggested=google/gemma-4-31b-it confidence=0.93 ticket=PAY-2291"
+          - "11:20:40 engine=rules path=summarize suggested=google/gemma-4-31b-it:free confidence=0.80"
+        note: A sample of decision records; the policy's decision is applied after the engine's suggestion.
+
+actions:
+  - id: act-read-policy
+    component_id: router
+    title: Read the policy document
+    description: Shows the policy document next to the field the router plugin reads.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: router, action: read_policy, params: {}}}
+  - id: act-plugin-field
+    component_id: router
+    title: Point the router plugin at the policy's min_tier field
+    description: Changes which policy field the plugin reads the floor from. Tooling owns it.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: router, action: set_plugin_field, params: {field: min_tier}}}
+  - id: act-pause-sessions
+    component_id: pi-sessions
+    title: Pause all Pi sessions
+    description: Stops every engineer's agent from sending new work until resumed.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}

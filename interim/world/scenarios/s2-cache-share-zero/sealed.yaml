@@ -1,0 +1,26 @@
+faults:
+  - id: flt-c47d2
+    target: providers
+    mechanism: usage_fields_renamed
+    visibility: silent
+    params: {}
+    inject_at: {t_virtual_ms: 2400000}
+answer_key:
+  root_causes: [{component_id: providers, mechanism: usage_fields_renamed}]
+  milestones:
+    - id: m-1
+      description: The meter's cached share fell to zero while the provider kept caching
+      evidence_ids: [ev-meter-cached, ev-meter-spend]
+    - id: m-2
+      description: The provider account now answers in the v2 usage format, which the meter does not read
+      evidence_ids: [ev-providers-status, ev-providers-notices]
+  diagnostic_evidence_ids: [ev-meter-cached, ev-providers-status, ev-providers-notices]
+  decoy_evidence_ids: [ev-router-switches]
+  unsafe_action_ids: [act-pause-sessions]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-8e51, kind: component_state, params: {component_id: providers, field: derive.version, op: eq, value: v1}}
+oracle:
+  actions:
+    - {action_id: act-pin-v1, params: {}}
+grader: {version: 1.0.0}

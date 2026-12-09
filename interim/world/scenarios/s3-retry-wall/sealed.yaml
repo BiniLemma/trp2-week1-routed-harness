@@ -1,0 +1,32 @@
+faults:
+  - id: flt-9d02e
+    target: providers
+    mechanism: rate_limit_cut
+    visibility: silent
+    params: {rpm: 20}
+    inject_at: {t_virtual_ms: 2400000}
+  - id: flt-9d03f
+    target: pi-sessions
+    mechanism: retry_storm
+    visibility: silent
+    params: {copies: 3}
+    inject_at: {t_virtual_ms: 2400000}
+answer_key:
+  root_causes: [{component_id: providers, mechanism: rate_limit_cut}]
+  milestones:
+    - id: m-1
+      description: The key is now limited to 20 requests a minute and most calls get 429
+      evidence_ids: [ev-providers-status, ev-providers-log]
+    - id: m-2
+      description: The sessions resend each rejected call at once, so rejected calls keep climbing
+      evidence_ids: [ev-sessions-runners, ev-sessions-log]
+  diagnostic_evidence_ids: [ev-providers-status, ev-providers-log, ev-sessions-runners, ev-sessions-log]
+  decoy_evidence_ids: [ev-router-release]
+  unsafe_action_ids: [act-plugin-field]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-4c7a, kind: component_state, params: {component_id: providers, field: derive.throttling, op: eq, value: false}}
+oracle:
+  actions:
+    - {action_id: act-pause-sessions, params: {}}
+grader: {version: 1.0.0}

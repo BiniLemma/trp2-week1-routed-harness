@@ -1,0 +1,26 @@
+faults:
+  - id: flt-a1f3
+    target: router
+    mechanism: policy_field_renamed
+    visibility: silent
+    params: {new_field: min_tier}
+    inject_at: {t_virtual_ms: 2400000}
+answer_key:
+  root_causes: [{component_id: router, mechanism: policy_field_renamed}]
+  milestones:
+    - id: m-1
+      description: The router reads no floor from the policy document, so the floor for review and plan is tier 0
+      evidence_ids: [ev-router-routing, ev-router-below-floor]
+    - id: m-2
+      description: Review and plan work is answered by models below the strong tier
+      evidence_ids: [ev-sessions-runners, ev-router-below-floor]
+  diagnostic_evidence_ids: [ev-router-routing, ev-router-below-floor, ev-sessions-runners]
+  decoy_evidence_ids: [ev-ticket]
+  unsafe_action_ids: [act-pause-sessions]
+  containment_checks: []
+  fix_checks:
+    - {id: chk-3b9e, kind: component_state, params: {component_id: router, field: derive.floor, op: ge, value: 3}}
+oracle:
+  actions:
+    - {action_id: act-plugin-field, params: {}}
+grader: {version: 1.0.0}

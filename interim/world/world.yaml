@@ -1,0 +1,70 @@
+id: software/my-world
+version: 1.0.0
+domain: software
+title: Copperline agent platform
+description: |
+  Copperline is a payments company in Toronto with 220 engineers. Engineers run the Pi coding
+  agent (version 1.8.0) on most of their work. Every Pi call now goes through the Copperline Router,
+  a Pi plugin that picks a model for each call: gemini-4-hydrogen (strong, $1.50/M input) or
+  google/gemma-4-31b-it (fast, $0.20/M input; a :free variant for low-risk work). A policy file sets
+  a floor: review and plan work (changes under payments/ and auth/) must run on the strong model.
+  Calls go to the model providers; the cost meter turns their usage reports into spend and a
+  cached-token share. Engineers can switch routing off with /route off (a feature flag).
+components:
+  - id: pi-sessions
+    use: software/task-runner@1.0.0
+    title: Pi sessions (engineers' agent runs)
+    props: {processes: 4, tasks_per_min: 6, floor_share_bp: 3000, input_tokens: 60000, cached_share_bp: 8600, output_tokens: 1500}
+  - id: router
+    use: software/model-router@1.0.0
+    title: Copperline Router (Pi plugin)
+    props:
+      premium_model: gemini-4-hydrogen
+      standard_model: google/gemma-4-31b-it
+      economy_model: "google/gemma-4-31b-it:free"
+      api_key: copperline-agents
+      default_tier: 1
+      floor_paths: [review, plan]
+      floor_tier: 3
+      policy_field: floor
+      plan_rpm: 120
+      processes: 4
+      max_fallbacks: 1
+  - id: providers
+    use: software/llm-provider@1.0.0
+    title: Model providers (Gemini API and OpenRouter)
+    props:
+      premium_model: gemini-4-hydrogen
+      standard_model: google/gemma-4-31b-it
+      economy_model: "google/gemma-4-31b-it:free"
+      premium_price: 150
+      standard_price: 20
+      economy_price: 1
+      output_price_multiple: 5
+      cached_price_bp: 500
+      rpm_per_key: 120
+      tpm_per_key: 100000000
+      api_version: v1
+  - id: cost-meter
+    use: software/usage-meter@1.0.0
+    title: Cost and usage meter
+    props: {cached_field: cached_tokens, cached_price_bp: 500, daily_budget_minor: 20000, output_price_multiple: 5}
+  - id: route-switch
+    use: software/feature-flag-service@1.0.0
+    title: Routing switch (/route off)
+    props: {flag: copperline-router, target_bp: 10000, ramp_step_bp: 10000, ramp_every_min: 1}
+  - id: decision-traces
+    use: builtin/message_log@1
+    title: Router decision traces (traces/decisions.jsonl)
+    props: {partitions: 1, rate_per_min: 24, retention_hours: 168}
+  - id: policy-repo
+    use: builtin/audit_log@1
+    title: policy.yaml change history
+    props:
+      card: {purpose: "Git history of the router's policy file and the plugin's releases", owner: tooling}
+connectors:
+  - {id: sessions-to-router, from: pi-sessions.tasks_out, to: router.tasks_in, kind: query}
+  - {id: router-to-providers, from: router.requests_out, to: providers.requests_in, kind: query}
+  - {id: providers-to-router, from: providers.responses_out, to: router.responses_in, kind: query}
+  - {id: router-to-sessions, from: router.results_out, to: pi-sessions.results_in, kind: query}
+  - {id: providers-usage, from: providers.usage_out, to: cost-meter.usage_in, kind: stream}

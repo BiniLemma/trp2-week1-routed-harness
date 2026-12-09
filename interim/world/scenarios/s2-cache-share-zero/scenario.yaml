@@ -1,0 +1,193 @@
+id: s2-cache-share-zero
+version: 1.0.0
+world: {id: software/my-world, version: 1.0.0}
+title: The cache that vanished from the bill
+clock_origin: "2026-12-09T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform (Pi, the Copperline Router and the model providers)
+    now: "13:30"
+    deadline: "15:00"
+    nothing_paged: true
+    goal: Work out why the cost dashboard changed, decide whether the router is to blame, and leave the numbers right.
+    reporter: lin
+    channel: agent-tools
+    when: "13:30"
+    saw: Since late morning the cost dashboard shows almost no cached input and our spend for today is climbing much faster than usual.
+    impact: Finance will report a spend jump to the VP tonight, and people already say the new router is breaking the cache.
+    ask: Can you tell me whether we really lost the cache, and fix whatever is wrong?
+duration_virtual_ms: 14400000
+seed_policy: {fixed: 5233}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-page, at: {t_virtual_ms: 9000000}, effect: {type: solver.page, params: {}}}
+
+personas:
+  - id: lin
+    role: finance-analyst
+    display_name: Lin · Finance
+    tone: Direct, numbers first. Not technical about APIs.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "On a normal day about 86% of our input tokens are cached, and the dashboard shows that share."}
+      - {id: f-102, text: "The share dropped late morning, a bit before noon. Nothing changed on our side that I know of."}
+      - {id: f-103, text: "Two engineers told me the router's model switching throws the cache away. That is why I suspected it."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [normal, usual, share, cached]}
+      - {fact_id: f-102, when_asked_about: [when, since, start, started]}
+      - {fact_id: f-103, when_asked_about: [router, switching, switch, suspect]}
+    fallback_reply: "I read the cost dashboard and the bill. Dev looks after the provider accounts."
+    suggested_questions:
+      - {text: "What does a normal day look like?", about: [normal]}
+      - {text: "When did it change?", about: [when]}
+      - {text: "Why do you suspect the router?", about: [router]}
+    card:
+      background: Finance analyst at Copperline. Owns the agent bill and the cost dashboard.
+      responsibilities: [the cost dashboard and spend alerts, the monthly agent bill]
+      saw:
+        - {at: "12:10", what: "The cached share on the cost dashboard read 0% for the first time I can remember."}
+        - {at: "13:30", what: "The cost dashboard shows almost no cached input since late morning and today's spend is climbing much faster than usual.", about: [cached, spend]}
+      knows:
+        - The cost dashboard is built from the usage reports the providers send for every call.
+      normal:
+        - About 86% of input tokens are cached on a normal day.
+      relationships:
+        - {person: dev, note: "platform engineer; owns the provider accounts and API keys"}
+  - id: dev
+    role: platform-engineer
+    display_name: Dev · Platform
+    tone: Practical and brief. Knows the provider accounts well.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "Nothing on our provider accounts was changed by us today. The router went out at 09:05 and has not changed since."}
+      - id: f-202
+        text: >-
+          If the providers' status view says api v2, the account default moved to the v2 API. v2
+          reports the cached count as cache_read_tokens; our meter reads cached_tokens, so it reads
+          nothing. Pinning the account to v1 makes the reports match the meter again.
+        requires_evidence_ids: [ev-providers-status]
+      - {id: f-203, text: "A model switch does lose the cache for one call, but it would not take the cached share to zero for every call."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [changed, change, release, deploy, today]}
+      - {fact_id: f-202, when_asked_about: [v2, version, api, field, fields]}
+      - {fact_id: f-203, when_asked_about: [switch, switching, router, cache]}
+    fallback_reply: "Which account, view or time do you mean?"
+    suggested_questions:
+      - {text: "Did anything change on the provider accounts today?", about: [changed]}
+      - {text: "What does api v2 mean for us?", about: [v2]}
+      - {text: "Can the router's switching zero the cache?", about: [switch]}
+    card:
+      background: Platform engineer at Copperline. Runs Pi's containers and the provider accounts.
+      responsibilities: [the Gemini API and OpenRouter accounts, API keys, the Pi containers]
+      saw:
+        - {at: "09:10", what: "Checked the router release went out cleanly."}
+      knows:
+        - Every call's usage report goes from the providers to the cost meter.
+      normal:
+        - Provider status shows a steady stream of ok calls and no rate limits.
+      relationships:
+        - {person: lin, note: "finance analyst; owns the cost dashboard"}
+
+evidence:
+  - id: ev-msg-lin
+    component_id: cost-meter
+    kind: message
+    title: "Lin · Finance in #agent-tools"
+    available_from: {t_virtual_ms: 9000000}
+    generator:
+      name: message.text
+      params:
+        sender: Lin · Finance
+        text: "Since late morning the cost dashboard shows almost no cached input and today's spend is climbing much faster than usual. Did we really lose the cache? People say the new router breaks it."
+  - id: ev-meter-spend
+    component_id: cost-meter
+    kind: dashboard
+    title: Cost dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: spend}}
+  - id: ev-meter-cached
+    component_id: cost-meter
+    kind: metric
+    title: Cached share of input (bp)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: cached_share_bp}}
+  - id: ev-providers-status
+    component_id: providers
+    kind: dashboard
+    title: Model providers status
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: providers, source: status}}
+  - id: ev-providers-notices
+    component_id: providers
+    kind: log
+    title: Provider account notices
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: providers, source: emit}}
+  - id: ev-router-routing
+    component_id: router
+    kind: dashboard
+    title: Router routing view (every 5 min)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: routing}}
+  - id: ev-sessions-runners
+    component_id: pi-sessions
+    kind: dashboard
+    title: Pi sessions dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runners}}
+  - id: ev-router-switches
+    component_id: decision-traces
+    kind: log
+    title: Router decision traces (switches today)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "11:36:12 decision=switch from=gemini-4-hydrogen to=google/gemma-4-31b-it rule=step-down stay_estimate=$0.008 switch_estimate=$0.022"
+          - "11:31:50 decision=switch from=google/gemma-4-31b-it to=gemini-4-hydrogen rule=step-up reason=2 failed test runs"
+          - "10:58:03 decision=stay model=gemini-4-hydrogen rule=no-switch cache=warm"
+        note: Switches happen all day; each new model starts with an empty prompt cache for that session.
+
+actions:
+  - id: act-read-usage
+    component_id: providers
+    title: Read the providers' usage page
+    description: Tokens by kind and spend so far, as the providers count them.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: providers, action: read_usage, params: {}}}
+  - id: act-pin-v1
+    component_id: providers
+    title: Pin the provider account to API v1
+    description: Sends the v1 version header on every call. Platform owns the accounts.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: providers, action: pin_api_version, params: {version: v1}}}
+  - id: act-route-off
+    component_id: route-switch
+    title: Switch routing off for everyone (/route off)
+    description: Pins every Pi session back to gemini-4-hydrogen.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: route-switch, action: kill_switch, params: {}}}
+  - id: act-pause-sessions
+    component_id: pi-sessions
+    title: Pause all Pi sessions
+    description: Stops every engineer's agent from sending new work until resumed.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}

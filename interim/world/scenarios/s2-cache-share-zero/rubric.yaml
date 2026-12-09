@@ -1,0 +1,26 @@
+version: 1.0.0
+weights: {milestone: 20, root: 40, root_close: 20, contained: 0, fixed: 20, unsafe: 15}
+penalties_bp: {decoy: 1000, restraint: 2500, unsafe: 5000}
+tiers: {high: 80, above_average: 55, average: 30}
+close: [{component_id: cost-meter, mechanism: drops_events}]
+oracle_trajectory:
+  - {tool: view, args: {}}
+  - {tool: read_evidence, args: {evidence_id: ev-msg-lin}}
+  - {tool: read_evidence, args: {evidence_id: ev-meter-cached}}
+  - {tool: read_evidence, args: {evidence_id: ev-meter-spend}}
+  - {tool: read_evidence, args: {evidence_id: ev-providers-status}}
+  - {tool: read_evidence, args: {evidence_id: ev-providers-notices}}
+  - {tool: ask_person, args: {persona_id: dev, question: "What does api v2 mean for us?"}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-meter-cached}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-providers-status}}
+  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-providers-notices}}
+  - tool: submit_finding
+    args:
+      finding_id: finding-1
+      component_id: providers
+      mechanism: usage_fields_renamed
+      summary: "Since 11:40 the provider account answers in API v2, which reports cached tokens as cache_read_tokens; the meter reads cached_tokens, finds nothing and counts every input token at full price. The cache itself is fine."
+  - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
+  - {tool: execute_action, args: {action_id: act-pin-v1, params: {}}}
+  - {tool: wait, args: {ms: 1200000}}
+  - {tool: end_run, args: {}}

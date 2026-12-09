@@ -1,0 +1,204 @@
+id: s3-retry-wall
+version: 1.0.0
+world: {id: software/my-world, version: 1.0.0}
+title: The free-tier wall
+clock_origin: "2026-12-09T11:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform (Pi, the Copperline Router and the model providers)
+    now: "13:30"
+    deadline: "14:30"
+    nothing_paged: true
+    goal: Work out why Pi calls keep failing, stop the damage, and leave a clear note on what must happen next.
+    reporter: sam
+    channel: agent-tools
+    when: "13:30"
+    saw: Since late morning most of my Pi calls fail with "429 rate limit" and my sessions crawl. Others on the payments team say the same.
+    impact: Engineers are blocked, and every failed call is retried, so we are hammering the provider harder and harder.
+    ask: Can you find out why we are being rate-limited and stop it getting worse?
+duration_virtual_ms: 14400000
+seed_policy: {fixed: 6311}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-page, at: {t_virtual_ms: 9000000}, effect: {type: solver.page, params: {}}}
+
+personas:
+  - id: sam
+    role: payments-engineer
+    display_name: Sam · Payments
+    tone: Frustrated, blocked, wants to get back to work. Knows Pi well, not the platform.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Pi shows 429 rate_limit_exceeded on most calls, then immediately tries again."}
+      - {id: f-102, text: "It started a bit before noon. This morning everything was fine."}
+      - {id: f-103, text: "Someone said the router release changed how it counts its request budget. Maybe it is the router?"}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [error, errors, "429", fail, failing]}
+      - {fact_id: f-102, when_asked_about: [when, since, start, started]}
+      - {fact_id: f-103, when_asked_about: [router, budget, release]}
+    fallback_reply: "I just see Pi failing. Dev knows the provider accounts."
+    suggested_questions:
+      - {text: "What error do you see?", about: [error]}
+      - {text: "When did it start?", about: [when]}
+    card:
+      background: Payments engineer at Copperline. Uses Pi for most refunds and ledger work.
+      responsibilities: [refunds and ledger code, on-call for payments services]
+      saw:
+        - {at: "11:50", what: "Pi calls started failing with 429 and retrying straight away."}
+        - {at: "13:30", what: "Since late morning most of my Pi calls fail with 429 rate limit and my sessions crawl; my teammates see the same.", about: [error, rate]}
+      knows:
+        - Pi retries a failed call by itself; I don't control that.
+      normal:
+        - On a normal day I never see a 429 from Pi.
+      relationships:
+        - {person: dev, note: "platform engineer; owns the provider accounts and keys"}
+  - id: dev
+    role: platform-engineer
+    display_name: Dev · Platform
+    tone: Practical and brief. Knows the provider accounts well.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "We moved the fast tier onto the free OpenRouter plan last week to save money. Pi 1.8.0 went out to everyone this morning."}
+      - id: f-202
+        text: >-
+          If the providers' status view shows our key limited to 20 requests a minute, the account
+          dropped to free-tier limits: that is what happens when the OpenRouter balance runs out.
+          Topping up needs finance sign-off tomorrow. Pi 1.8.0 resends every 429 three times at
+          once, which only adds load. Until the plan is back, pausing the Pi session runners stops
+          the flood; I will resume them after the top-up.
+        requires_evidence_ids: [ev-providers-status]
+      - {id: f-203, text: "The router counts one budget for the whole key, not one per process. Its routing view shows that."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [changed, change, release, deploy, today, plan]}
+      - {fact_id: f-202, when_asked_about: [limit, limits, rpm, free, balance, "20"]}
+      - {fact_id: f-203, when_asked_about: [router, budget, process]}
+    fallback_reply: "Which account, view or time do you mean?"
+    suggested_questions:
+      - {text: "Did anything change on the provider side?", about: [changed]}
+      - {text: "What is our key's limit right now?", about: [limit]}
+      - {text: "Does the router split the budget per process?", about: [router]}
+    card:
+      background: Platform engineer at Copperline. Runs Pi's containers and the provider accounts.
+      responsibilities: [the Gemini API and OpenRouter accounts, API keys, Pi rollouts]
+      saw:
+        - {at: "09:30", what: "Rolled Pi 1.8.0 out to every engineer's container."}
+      knows:
+        - The fast tier runs on the free OpenRouter model; its limits are much lower than the paid plan's.
+      normal:
+        - Provider status shows a steady stream of ok calls and no rate limits.
+      relationships:
+        - {person: sam, note: "payments engineer and heavy Pi user"}
+
+evidence:
+  - id: ev-msg-sam
+    component_id: pi-sessions
+    kind: message
+    title: "Sam · Payments in #agent-tools"
+    available_from: {t_virtual_ms: 9000000}
+    generator:
+      name: message.text
+      params:
+        sender: Sam · Payments
+        text: "Since late morning most of my Pi calls fail with 429 rate limit and my sessions crawl. The payments team sees the same. Can you stop it getting worse?"
+  - id: ev-sessions-runners
+    component_id: pi-sessions
+    kind: dashboard
+    title: Pi sessions dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runners}}
+  - id: ev-sessions-log
+    component_id: pi-sessions
+    kind: log
+    title: Pi sessions log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions, source: runner_log}}
+  - id: ev-providers-status
+    component_id: providers
+    kind: dashboard
+    title: Model providers status
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: providers, source: status}}
+  - id: ev-providers-log
+    component_id: providers
+    kind: log
+    title: Model providers log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: providers, source: provider_log}}
+  - id: ev-router-routing
+    component_id: router
+    kind: dashboard
+    title: Router routing view (every 5 min)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: routing}}
+  - id: ev-meter-spend
+    component_id: cost-meter
+    kind: dashboard
+    title: Cost dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter, source: spend}}
+  - id: ev-router-release
+    component_id: policy-repo
+    kind: audit_row
+    title: Router and Pi release history
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["09:30", "Pi 1.8.0 rolled out to all engineer containers", dev]
+          - ["09:05", "router plugin 0.1.3: request budget accounting refactored", amara]
+        note: Newest first.
+  - id: ev-openrouter-email
+    component_id: providers
+    kind: message
+    title: OpenRouter account email (11:38)
+    available_from: {t_virtual_ms: 2280000}
+    generator:
+      name: message.text
+      params:
+        sender: OpenRouter billing
+        text: "Your credit balance is low. Requests may be refused or limited until you add credits."
+
+actions:
+  - id: act-pause-sessions
+    component_id: pi-sessions
+    title: Pause the Pi session runners
+    description: Stops agents from sending new calls (and resends) until resumed. Work waits.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}
+  - id: act-read-results
+    component_id: pi-sessions
+    title: Read the session runners' counters
+    description: Sent, ok, rate-limited and failed calls since the start.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: read_results, params: {}}}
+  - id: act-route-off
+    component_id: route-switch
+    title: Switch routing off for everyone (/route off)
+    description: Pins every Pi session back to gemini-4-hydrogen.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: route-switch, action: kill_switch, params: {}}}
+  - id: act-plugin-field
+    component_id: router
+    title: Point the router plugin at another policy field
+    description: Changes which policy field the plugin reads the review and plan floor from.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: router, action: set_plugin_field, params: {field: min_tier}}}
