@@ -1,0 +1,19 @@
+Error shown by Pi 1.8.0 in my terminal on 9 Dec 2026 around 11:50 EAT,
+on the first call to anthropic/claude-sonnet-5.5 through OpenRouter.
+Copied from the terminal as shown (line breaks as in the terminal).
+
+Error: 402 {"type":"error","error":{"type":"billing_error","message":"This request requires more credits, or fewer
+ max_tokens. You requested up to 128000 tokens, but can only afford 4000. To increase, visit
+ https://openrouter.ai/settings/credits and upgrade to a paid
+ account","error_type":"payment_required"},"request_id":"gen-1796806374-SeJXImYYgKFY8QMn2w2t","metadata":{"limit_source
+ ":"openrouter_credits","remedy_hint":"Add credits at https://openrouter.ai/settings/credits, or lower max_tokens /
+ prompt size to fit your remaining balance.","provider_name":null,"previous_errors":[{"code":402,"message":"This
+ request requires more credits, or fewer max_tokens. You requested up to 128000 tokens, but can only afford 4000. To
+ increase, visit https://openrouter.ai/settings/credits and upgrade to a paid account"},{"code":402,"message":"This
+ request requires more credits, or fewer max_tokens. You requested up to 128000 tokens, but can only afford 4000. To
+ increase, visit https://openrouter.ai/settings/credits and upgrade to a paid account"},{"code":402,"message":"This
+ request requires more credits, or fewer max_tokens. You requested up to 128000 tokens, but can only afford 4000. To
+ increase, visit https://openrouter.ai/settings/credits and upgrade to a paid account"},{"code":402,"message":"This
+ request requires more credits, or fewer max_tokens. You requested up to 128000 tokens, but can only afford 4000. To
+ increase, visit https://openrouter.ai/settings/credits and upgrade to a paid account"}]}}
+ If this looks like a pi bug, use /bug to send a report to the developers.
