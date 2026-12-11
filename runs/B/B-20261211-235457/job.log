@@ -1,0 +1,97 @@
+Inference credentials: 1 mappings across 5 trials
+pi / openrouter (5 trials): OPENROUTER_API_KEY → OPENROUTER_API_KEY; base URL=https://openrouter.ai/api/v1 (best guess; not injected); API format=Agent/SDK default (unknown)
+Skipping image OS validation for hb__a0bce4e5daa5e2f1d248171de03d56a0: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && chmod 700 /tmp/harbor-pi-agent
+Command outputs captured
+Running command: pi_instruction_a43fd45dda33453b95625012d01b098a="$PI_INSTRUCTION_A43FD45DDA33453B95625012D01B098A"; unset PI_INSTRUCTION_A43FD45DDA33453B95625012D01B098A; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_a43fd45dda33453b95625012d01b098a" | pi --print --mode json --session-dir /logs/agent/pi/sessions --provider openrouter --model nvidia/nemotron-3-ultra-550b-a55b:free --extension /tmp/harbor-pi-agent/max-turns.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to runs/B/B-20261211-235457/copier-org__copier-2646__XrcYobG/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__d57f697c3429cbf93904b920530cb4df: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && chmod 700 /tmp/harbor-pi-agent
+Command outputs captured
+Running command: pi_instruction_2bbab13d07464e5c82f570a0bae550c8="$PI_INSTRUCTION_2BBAB13D07464E5C82F570A0BAE550C8"; unset PI_INSTRUCTION_2BBAB13D07464E5C82F570A0BAE550C8; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_2bbab13d07464e5c82f570a0bae550c8" | pi --print --mode json --session-dir /logs/agent/pi/sessions --provider openrouter --model nvidia/nemotron-3-ultra-550b-a55b:free --extension /tmp/harbor-pi-agent/max-turns.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to runs/B/B-20261211-235457/olofk__fusesoc-776_interface__deU5b4Q/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__1512c8c062012f25805d22a90ae87d49: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && chmod 700 /tmp/harbor-pi-agent
+Command outputs captured
+Running command: pi_instruction_591c503de44f4f379a381ab3e268a9a8="$PI_INSTRUCTION_591C503DE44F4F379A381AB3E268A9A8"; unset PI_INSTRUCTION_591C503DE44F4F379A381AB3E268A9A8; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_591c503de44f4f379a381ab3e268a9a8" | pi --print --mode json --session-dir /logs/agent/pi/sessions --provider openrouter --model nvidia/nemotron-3-ultra-550b-a55b:free --extension /tmp/harbor-pi-agent/max-turns.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to runs/B/B-20261211-235457/pyinfra-dev__pyinfra-1679_interf__p4UYwsg/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__2afc6f7942392f324530d47458610a33: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && chmod 700 /tmp/harbor-pi-agent
+Command outputs captured
+Running command: pi_instruction_282f5d32f5554cecaaadae1e45a72945="$PI_INSTRUCTION_282F5D32F5554CECAAADAE1E45A72945"; unset PI_INSTRUCTION_282F5D32F5554CECAAADAE1E45A72945; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_282f5d32f5554cecaaadae1e45a72945" | pi --print --mode json --session-dir /logs/agent/pi/sessions --provider openrouter --model nvidia/nemotron-3-ultra-550b-a55b:free --extension /tmp/harbor-pi-agent/max-turns.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to runs/B/B-20261211-235457/sigma67__ytmusicapi-909_interfac__qcSQSFY/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__55fa1bb14bebe3a91cdcd46eae4152bd: docker inspect returned 1
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && chmod 700 /tmp/harbor-pi-agent
+Command outputs captured
+Running command: pi_instruction_952b2c71e30c47edb65d9e3d59c56344="$PI_INSTRUCTION_952B2C71E30C47EDB65D9E3D59C56344"; unset PI_INSTRUCTION_952B2C71E30C47EDB65D9E3D59C56344; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_952b2c71e30c47edb65d9e3d59c56344" | pi --print --mode json --session-dir /logs/agent/pi/sessions --provider openrouter --model nvidia/nemotron-3-ultra-550b-a55b:free --extension /tmp/harbor-pi-agent/max-turns.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to runs/B/B-20261211-235457/nesquena__hermes-webui-330_inter__j5BjTwk/agent/trajectory.json
+Collecting main service artifacts

@@ -73,6 +73,8 @@ def read_session_calls(trial: Path) -> list[dict]:
                 continue
             msg = ev.get("message") if ev.get("type") == "message" else None
             usage, key, latency, kind = None, None, None, None
+            if msg and msg.get("role") == "assistant" and msg.get("stopReason") == "aborted":
+                continue  # Pi stopped at max_turns: no request was answered, so it is not an LLM call
             if msg and msg.get("role") == "assistant" and isinstance(msg.get("usage"), dict):
                 usage, key, kind = msg["usage"], f"{msg.get('provider')}/{msg.get('model')}", "call"
                 start, end = parse_ts(msg.get("timestamp")), parse_ts(ev.get("timestamp"))
@@ -163,7 +165,8 @@ def summarise(config: str, tasks: dict, ids: list[str]) -> dict:
         "tasks_run": len(present),
         "missing_ids": [i for i in ids if i not in tasks],
         "passed": n_pass,
-        "actual_spend_usd": sum(t["actual_usd"] for t in present),
+        "actual_spend_usd": 0.0,  # free tiers, billing not set up on either provider (AI Studio: "Free tier"; OpenRouter :free)
+        "pi_catalog_cost_usd": round(sum(t["actual_usd"] for t in present), 6),  # what Pi computed from its built-in price list
         "reference_spend_usd": {**{k: round(v, 6) for k, v in tot_ref.items()}, "total": round(sum(tot_ref.values()), 6)},
         "reference_cost_per_passed_task_usd": {k: (round(per_pass(v), 6) if n_pass else None) for k, v in {**tot_ref, "total": sum(tot_ref.values())}.items()},
         "cache_hit_rate": round(sum(t["usage"]["cache_read"] for t in present) / prompt, 4) if prompt else None,
@@ -210,7 +213,7 @@ def estimate_vs_actual(best_tasks: dict) -> dict:
                 if rec.get("type") != "decision" or rec.get("level") != "call" or not rec.get("usage"):
                     continue
                 u, e = rec["usage"], rec["estimate"]
-                if u.get("stop_reason") == "error":
+                if u.get("stop_reason") in ("error", "aborted"):
                     continue
                 prompt = u["uncached_input"] + u["cache_read"] + u["cache_write"]
                 rows.append({
@@ -292,7 +295,8 @@ def main() -> int:
     rows = [
         ("Tasks passed / held-out total", lambda s: f"{s['passed']} / {s['held_out_total']}"),
         ("Tasks actually run", lambda s: f"{s['tasks_run']}" + (f" (missing: {', '.join(s['missing_ids'])})" if s["missing_ids"] else "")),
-        ("Actual spend (free tiers)", lambda s: fmt(s["actual_spend_usd"])),
+        ("Actual spend (free tiers, no billing)", lambda s: fmt(s["actual_spend_usd"])),
+        ("Pi's own cost figure (its built-in price list; not money spent)", lambda s: fmt(s["pi_catalog_cost_usd"])),
         ("Reference spend, total", lambda s: fmt(s["reference_spend_usd"]["total"])),
         ("Reference cost per passed task: cached input", lambda s: fmt(s["reference_cost_per_passed_task_usd"]["cached"])),
         ("Reference cost per passed task: uncached input", lambda s: fmt(s["reference_cost_per_passed_task_usd"]["uncached"])),

@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "updated": "2026-12-11",
   "description": "Routing policy for the Copperline Pi router. POLICY.md explains every field in plain words.",
   "engine": "rules",
@@ -17,7 +17,8 @@
       },
       "cache_ttl_seconds": 300,
       "price_source": "Google AI Studio pricing page for gemini-4-hydrogen, paid tier, checked 2026-12-09 (screenshot interim/evidence/google-pricing-gemini-4-hydrogen.png). Implicit caching only: no cache-write premium, so the multiplier is 1.0.",
-      "cache_ttl_source": "ASSUMPTION: Google documents implicit caching without a fixed lifetime; 300 s is used until our own logs show otherwise."
+      "cache_ttl_source": "ASSUMPTION: Google documents implicit caching without a fixed lifetime; 300 s is used until our own logs show otherwise.",
+      "cache_block_tokens": 0
     },
     "cheap": {
       "provider": "openrouter",
@@ -30,9 +31,10 @@
         "cache_read": 0.1,
         "cache_write_multiplier": 1.0
       },
-      "cache_ttl_seconds": 0,
+      "cache_ttl_seconds": 300,
       "price_source": "OpenRouter page for nvidia/nemotron-3-ultra-550b-a55b (paid endpoint, used as the reference price for the free endpoint), checked 2026-12-11. Pi 1.8.0's bundled catalog lists output at 2.15; see KNOWN_GAPS.md.",
-      "cache_ttl_source": "OBSERVED: smoke run on 11 Dec 2026 (smoke/, task BerriAI__litellm-14715) reported 0 cache-read tokens on 4 consecutive Nemotron :free calls with a growing shared prefix, so the router treats this endpoint as never warm (lifetime 0). Policy 1.0.0 assumed 300 s."
+      "cache_ttl_source": "OBSERVED: the free endpoint caches in blocks of 4,384 tokens. Configuration B on 11-12 Dec reported cache reads of 4,384, 8,768 and 17,536 tokens once the prefix passed about 4.4K tokens, and 0 below that (which is why the 4.6K-token smoke run saw none). Hits are not guaranteed: some warm calls reported 0. The lifetime of 300 s is an assumption.",
+      "cache_block_tokens": 4384
     }
   },
   "ladder": [
@@ -106,6 +108,11 @@
   "first_call_overhead_tokens": 1400,
   "first_call_overhead_source": "OBSERVED: same smoke run. Pi reported 2,651 prompt tokens on the first call while the system and user messages were about 1,230 tokens; the rest is the tool definitions, which the router cannot see. Used only before the first reported usage.",
   "changelog": [
+    {
+      "version": "1.2.0",
+      "date": "2026-12-12",
+      "change": "cheap: cache lifetime back to 300 s with cache_block_tokens 4384 (cached part = whole blocks only). 1.1.0's 'never cached' came from a smoke run whose prompts were too short to fill one block. Seen in configuration B's runs, which use no routing; changed before the Best runs."
+    },
     {
       "version": "1.1.0",
       "date": "2026-12-11",

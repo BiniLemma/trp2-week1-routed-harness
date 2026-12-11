@@ -3,8 +3,12 @@
 Every gap I know of. A number in RESULTS.md that depends on one of these says so.
 
 ## Prices and caches
-1. **Cache lifetimes.** Hydrogen's 300 s is an assumption, because Google documents implicit caching without a fixed lifetime. Nemotron's 0 is an observation from one smoke run (0 cached tokens on 4 calls), not a documented fact. The warm/cold call in every estimate depends on these numbers.
-1b. **Price vs quota trade-off.** On reference prices, a warm Hydrogen session is cheaper per call than uncached Nemotron above about 9.6K tokens (DESIGN.md §4). The policy still starts on Nemotron and caps Hydrogen at 8 calls per task, because Hydrogen's free quota is 20 requests a day. A policy tuned only for reference cost would use Hydrogen more.
+1. **Cache lifetimes and blocks.** Both lifetimes (300 s) are assumptions; neither provider documents one. Nemotron's 4,384-token block size was observed in configuration B's runs (11-12 Dec), not documented, and some warm Nemotron calls still got no cache hit. The policy changed twice on the way:
+   - 1.0.0 assumed the whole prefix was cached.
+   - 1.1.0 assumed nothing was cached (from a smoke run whose prompts were too short).
+   - 1.2.0 models the blocks.
+   B's runs informed 1.2.0, but B is pinned and not routed, and the change came before Best ran. The trade-off is that the policy was not fixed in advance of all held-out runs.
+1b. **Price vs quota trade-off.** Above about 35K tokens, a warm Hydrogen session is cheaper on reference prices than switching down (DESIGN.md §4). The policy still starts on Nemotron and caps Hydrogen at 8 calls per task, because Hydrogen's free quota is 20 requests a day.
 2. **Nemotron's output price differs between sources.** The OpenRouter model page (checked 11 Dec 2026) says $2.20/M; Pi 1.8.0's bundled catalog says $2.15/M. The policy uses $2.20. The input gap (exactly 3.0×) is unaffected.
 3. **Reference prices are not paid prices.** Actual spend is $0 (free tiers). All costs are reference costs: the same tokens at the paid endpoints' published prices.
 4. **Effort-only changes and the cache.** Neither provider documents whether changing reasoning effort keeps the cache. We have not measured it yet; the `cache_read` of the first call after rung 0↔1 or 2↔3 in `traces/` will show it.

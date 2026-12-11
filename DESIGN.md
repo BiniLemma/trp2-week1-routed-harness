@@ -56,27 +56,26 @@ Before every decision, the router estimates the reference cost of the next call 
 
 All prices come from `policy.json`. Hydrogen uses implicit caching with no write premium, so the multiplier is 1.0. The record stores `stay_next_usd`, `switch_next_usd`, the premium ratio, the horizon totals, cache warmth and the reason it is cold. After the call, it stores the provider-reported `uncached_input`, `cache_read`, `cache_write` and `output`, the reference cost, and `estimate_error_usd` (actual minus estimate).
 
-**When a switch pays, with our prices and what we observed** (policy 1.1.0; 1,000 new and 500 output tokens per call; `node --experimental-strip-types scripts/switch_economics.ts`).
+**When a switch pays, with our prices and what we observed** (policy 1.2.0; 1,000 new and 500 output tokens per call; `node --experimental-strip-types scripts/switch_economics.ts`).
 
-Two facts set the economics:
-- **Nemotron's free endpoint never reported a cache read** in the smoke run (`smoke/smoke-best/`): 0 cached tokens on 4 calls in a row with a growing shared prefix. Policy 1.1.0 therefore gives it a cache lifetime of 0, so every Nemotron call is priced cold.
-- **Hydrogen keeps its implicit cache** (lifetime 300 s, an assumption). When warm, it charges $0.075/M for the cached prefix.
+What we measured:
+- **Hydrogen** caches almost the whole prefix from its third call on. In A's runs, cache reads reached 27,582 tokens, and A's cache hit rate was 66.4%.
+- **Nemotron :free** caches only **whole blocks of 4,384 tokens**. Reads were 4,384, 8,768 and 17,536, nothing below one block, and some warm calls missed entirely. B's cache hit rate was 33.4%.
+
+`costs.ts` models both: it floors the cached part to `cache_block_tokens` (4,384 for Nemotron, none for Hydrogen).
 
 | Move | Prefix | Next call: stay → switch | Later calls: stay vs switched | Pays back |
 |---|---|---|---|---|
 | Hydrogen (warm) → Nemotron | 5K | $0.0056 → $0.0036 | $0.0056 vs $0.0036 | at once |
-| Hydrogen (warm) → Nemotron | 15K | $0.0063 → $0.0086 | $0.0063 vs $0.0086 | never on cost |
-| Hydrogen (warm) → Nemotron | 60K | $0.0097 → $0.0311 | $0.0097 vs $0.0311 | never on cost |
+| Hydrogen (warm) → Nemotron | 15K | $0.0063 → $0.0086 | $0.0063 vs $0.0033 | after ≈ 0.8 calls |
+| Hydrogen (warm) → Nemotron | 33K | $0.0076 → $0.0176 | $0.0076 vs $0.0053 | after ≈ 4.3 calls |
+| Hydrogen (warm) → Nemotron | 60K | $0.0097 → $0.0311 | $0.0097 vs $0.0083 | after ≈ 16 calls: stay |
 | Hydrogen (cold) → Nemotron | 60K | $0.0938 → $0.0311 | | at once |
-| Nemotron → Hydrogen | 15K | $0.0086 → $0.0262 | $0.0086 vs $0.0063 | after ≈ 7.7 calls |
-| Nemotron → Hydrogen | 33K | $0.0176 → $0.0532 | $0.0176 vs $0.0076 | after ≈ 3.6 calls |
-| Nemotron → Hydrogen | 60K | $0.0311 → $0.0938 | $0.0311 vs $0.0097 | after ≈ 2.9 calls |
+| Nemotron → Hydrogen | any | $0.0036–0.0138 → $0.0112–0.1837 | Hydrogen dearer per call | never on cost |
 
-**What this means.** On reference prices, the "cheap" model is only cheaper on short prefixes, below about 9.6K tokens (per call, warm Hydrogen costs 0.075·P + 5,175 and cold Nemotron 0.5·P + 1,100, in millionths of a dollar). Beyond that, a warm Hydrogen session costs less per call than an uncached Nemotron one. The rule `no_switch_cost` therefore keeps a warm Hydrogen session where it is, and `cold_cache_step_down` moves it down only at a cold moment, where a step-down is always cheaper.
+**What this means.** A step-down from a warm Hydrogen session pays within the 6-call horizon only up to about a 35K-token prefix. Beyond that, `no_switch_cost` keeps Hydrogen until a cold moment (`cold_cache_step_down`). A step-up never pays on cost, so it happens only on trouble signals, and it is capped at 8 Hydrogen calls per task. That cap also protects Hydrogen's free quota of 20 requests a day.
 
-The policy still *starts* cheap and caps Hydrogen at 8 calls per task (`strong_call_cap`). The binding limit here is not price but Hydrogen's free quota of 20 requests a day. A purely cost-driven step-up rule would spend that quota in two tasks. This trade-off is stated in KNOWN_GAPS.md.
-
-**Pre-call estimate vs reported usage (smoke run).** On the first call, policy 1.0.0 estimated 484 prompt tokens and Pi reported 2,651: Pi's system text sits in `sections` and the tool definitions are invisible to the router. Policy 1.1.0 counts `sections` and adds the observed 1,400-token tool overhead, which replays to 2,628 against 2,651 reported (−0.9%). On later calls the estimate starts from the last reported usage: 3,217 → 3,384, 3,896 → 3,906 and 4,446 → 4,572 reported (−4.9%, −0.3%, −2.8%). The cost estimates drifted more (+10.8%, −44.6%, −64.4%, −65.4%) because 1.0.0 assumed Nemotron's cache was warm. Policy 1.1.0 removes that cause. The held-out comparison is in RESULTS.md (`results/estimate_vs_actual.md`).
+**Pre-call estimate vs reported usage (smoke run).** On the first call, policy 1.0.0 estimated 484 prompt tokens and Pi reported 2,651: Pi's system text sits in `sections` and the tool definitions are invisible to the router. Policy 1.1.0 counts `sections` and adds the observed 1,400-token tool overhead, which replays to 2,628 against 2,651 reported (−0.9%). On later calls the estimate starts from the last reported usage: 3,217 → 3,384, 3,896 → 3,906 and 4,446 → 4,572 reported (−4.9%, −0.3%, −2.8%). The cost estimates drifted more (+10.8%, −44.6%, −64.4%, −65.4%) because 1.0.0 assumed Nemotron's whole prefix was cached. In fact no full 4,384-token block existed yet. Policy 1.1.0 over-corrected to "never cached"; 1.2.0 models the blocks. The held-out comparison is in RESULTS.md (`results/estimate_vs_actual.md`).
 
 ## 5. What a switch loses
 

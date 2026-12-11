@@ -1,4 +1,4 @@
-# Routing policy, version 1.1.0 (11 December 2026)
+# Routing policy, version 1.2.0 (12 December 2026)
 
 This page is for anyone at Copperline, engineer or not. It explains, in plain words, how the router decides which AI model does each step of a coding task. The rules live in one file, [`extension/routed-harness/policy.json`](extension/routed-harness/policy.json). This page describes that file. Each rule's name in **bold code** is the name the code uses and the name written in every decision record, so you can check any decision against this page.
 
@@ -7,7 +7,7 @@ This page is for anyone at Copperline, engineer or not. It explains, in plain wo
 | Name in the file | Model | Role | Reference price per million tokens (input / output / cached input) |
 |---|---|---|---|
 | `strong` | Gemini 4 Hydrogen, from Google | Hard or sensitive work | $1.50 / $7.50 / $0.075 |
-| `cheap` | Nemotron 3 Ultra (free endpoint), via OpenRouter | Routine work (the default) | $0.50 / $2.20 / $0.10 (but this endpoint reported no cache reads in our test, so the router prices every call uncached) |
+| `cheap` | Nemotron 3 Ultra (free endpoint), via OpenRouter | Routine work (the default) | $0.50 / $2.20 / $0.10 (this endpoint caches only whole blocks of 4,384 tokens, and the router prices it that way) |
 
 No other model can be chosen. We pay $0, because both models are used on free tiers. The prices above are the published prices of the paid versions. We use them to report what the same work *would* cost ("reference spend"). Strong costs 3.0× cheap per input token and 3.4× per output token.
 
@@ -46,7 +46,7 @@ Two engines exist, and both use no AI model: `rules` (the default) and `score`. 
 8. **`no_switch_premium`**: if a *weakly supported* step-up (engine confidence below 0.75) would make the next call more than **3×** as expensive as staying, the router stays.
 9. **`step_down_wait`**: the router only steps down after **3 calls** on the current step with no recent failures.
 10. **`no_switch_cost`**: when stepping down would change the model while the cache is still warm, the router first checks that switching is cheaper than staying over the next **6 calls**. If it is not, it stays.
-11. **`cold_cache_step_down`**: if the cache is already cold, a step-down happens without waiting, because switching then costs nothing extra. The cache is cold when the model has not been used for longer than its cache lifetime (Hydrogen 300 seconds; Nemotron 0, because it showed no cache reads), after Pi compacts the conversation, or on the first call.
+11. **`cold_cache_step_down`**: if the cache is already cold, a step-down happens without waiting, because switching then costs nothing extra. The cache is cold when the model has not been used for longer than its cache lifetime (300 seconds for both), after Pi compacts the conversation, or on the first call.
 12. **`latency_target`**: if the current model's median time per call (its last 3 calls) is over **60 seconds** and the engine suggests a lower step, the router steps down without waiting.
 13. **`step_down`** and **`stay`**: otherwise the engine's suggestion is followed.
 14. **`floor_sensitive_paths`** (always last): if the task text, or any file path or command the agent uses, contains **`payments/`** or **`auth/`**, the router never goes below step 2 (strong model). Text in the task can raise this floor but can never lower it.
@@ -61,6 +61,7 @@ Two engines exist, and both use no AI model: `rules` (the default) and `score`. 
 
 ## Changes
 
+- **1.2.0 (12 Dec 2026):** Nemotron's cache lifetime is back to 300 s, and the router now counts only whole 4,384-token blocks as cached. That is what configuration B's runs showed. B is pinned and not routed, so these runs do not depend on this policy. Version 1.1.0's "never cached" came from a smoke run whose prompts were too short to fill a block. This change was made before any Best run.
 - **1.1.0 (11 Dec 2026):** two changes, both from the smoke run before any held-out task.
   - Nemotron's cache lifetime went from 300 s to 0, because 4 calls in a row reported 0 cached tokens.
   - The router now adds a 1,400-token allowance for Pi's tool definitions to its first-call size estimate.

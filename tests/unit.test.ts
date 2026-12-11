@@ -131,10 +131,13 @@ test("price gap between the pool's models is at least 3x on input and output", (
 	assert.ok(s.output / c.output >= 3, `output ratio ${s.output / c.output}`);
 });
 
-test("policy 1.1.0: the free Nemotron endpoint is never treated as warm (observed 0 cache reads)", () => {
-	const e = estimateSwitch({ current: cheap, target: strong, prefixTokens: 30_000, newTokens: 500, expectedOutputTokens: 300, idleSeconds: 2, currentAnsweredLast: true, cacheResetReason: null, horizon: 6 });
-	assert.equal(e.cache_warm, false);
-	assert.match(e.cache_cold_reason ?? "", /no cache reads/);
+test("policy 1.2.0: Nemotron caches whole 4,384-token blocks only", () => {
+	// prefix 10,000, 500 new: 9,500 reusable -> 2 blocks = 8,768 cached; the other 1,232 are uncached
+	const got = nextCallCost(cheap, 10_000, 500, 300, true);
+	const want = (8_768 * 0.1 + 1_232 * 0.5 + 300 * 2.2) / 1e6;
+	assert.ok(Math.abs(got - want) < 1e-9, `${got} vs ${want}`);
+	// below one block nothing is cached, as in the smoke run
+	assert.ok(Math.abs(nextCallCost(cheap, 4_000, 500, 300, true) - (4_000 * 0.5 + 300 * 2.2) / 1e6) < 1e-9);
 });
 
 test("first-call prefix counts Pi's system sections plus the tool-definition overhead", () => {

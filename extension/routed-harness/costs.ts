@@ -20,6 +20,8 @@ export interface ModelSpec {
 	tier: number;
 	reference_price_usd_per_mtok: PriceSpec;
 	cache_ttl_seconds: number;
+	/** If > 0, the provider caches whole blocks of this many tokens only (observed for Nemotron :free). */
+	cache_block_tokens?: number;
 }
 
 export interface TokenSplit {
@@ -58,8 +60,10 @@ export function costParts(price: PriceSpec, t: TokenSplit) {
 export function nextCallCost(model: ModelSpec, prefixTokens: number, newTokens: number, outputTokens: number, warm: boolean): number {
 	const p = model.reference_price_usd_per_mtok;
 	if (warm) {
-		const cached = Math.max(0, prefixTokens - newTokens);
-		return callCostUsd(p, { uncachedInput: 0, cacheRead: cached, cacheWrite: Math.min(newTokens, prefixTokens), output: outputTokens });
+		const reusable = Math.max(0, prefixTokens - newTokens);
+		const block = model.cache_block_tokens ?? 0;
+		const cached = block > 0 ? Math.floor(reusable / block) * block : reusable;
+		return callCostUsd(p, { uncachedInput: 0, cacheRead: cached, cacheWrite: prefixTokens - cached, output: outputTokens });
 	}
 	return callCostUsd(p, { uncachedInput: 0, cacheRead: 0, cacheWrite: prefixTokens, output: outputTokens });
 }

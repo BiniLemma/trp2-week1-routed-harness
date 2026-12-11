@@ -54,7 +54,7 @@ bash tests/e2e.sh                                           # real Pi CLI + plug
 | Path | What it holds |
 |---|---|
 | `extension/routed-harness/` | The plugin. `index.ts` (Pi wiring, `/route`, receipt, sub-task tool), `policy.ts` + `policy.json` (the policy), `engines.ts` (two engines), `costs.ts` (switch-cost model), `features.ts` (run signals), `trace.ts` (records and receipt), `subtask.ts` (fresh-context sub-tasks) |
-| `POLICY.md` | The policy in plain words (version 1.1.0) |
+| `POLICY.md` | The policy in plain words (version 1.2.0) |
 | `DESIGN.md` | Engines, levels, switch-cost model, what a switch loses, compaction, next-call test |
 | `harbor_agent/routed_pi.py` | Harbor agent for Best |
 | `scripts/` | Install, run, collect results, key check, switch economics |
