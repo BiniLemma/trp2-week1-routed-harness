@@ -18,7 +18,8 @@ MAX_TURNS="${MAX_TURNS:-40}"
 mapfile -t IDS < <(grep -oE '[A-Za-z0-9_.-]+__[A-Za-z0-9_.-]+' "$IDS_FILE" | awk '!seen[$0]++')
 [ "${#IDS[@]}" -gt 0 ] || { echo "No task ids found in $IDS_FILE"; exit 1; }
 INCLUDE=()
-for id in "${IDS[@]}"; do INCLUDE+=(-i "$id"); done
+# Harbor names tasks "swe-rebench/<id>" and matches -i patterns exactly (fnmatch), so match "*<id>".
+for id in "${IDS[@]}"; do INCLUDE+=(-i "*$id"); done
 
 case "$CONFIG" in
   A)    AGENT=(-a pi -m google/gemini-4-hydrogen) ;;
@@ -33,4 +34,5 @@ harbor run -d "$DATASET" "${INCLUDE[@]}" "${AGENT[@]}" \
   --ak "version=$PI_VERSION" --ak "max_turns=$MAX_TURNS" \
   --ae "GEMINI_API_KEY=$GEMINI_API_KEY" --ae "OPENROUTER_API_KEY=$OPENROUTER_API_KEY" \
   --skip-credential-checks -n 1 -o "runs/$CONFIG" --job-name "$CONFIG-$(date +%Y%m%d-%H%M%S)" --yes
+bash "$ROOT/scripts/redact_test_keys.sh"
 bash "$ROOT/scripts/check_no_keys.sh"

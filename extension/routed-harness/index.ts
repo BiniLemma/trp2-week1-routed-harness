@@ -111,6 +111,7 @@ export default function routedHarness(pi: ExtensionAPI) {
 				sensitivePatterns: policy.floors.flatMap((fl) => fl.patterns),
 				now,
 				failedMessage: request.failed?.message,
+				firstCallOverheadTokens: policy.first_call_overhead_tokens ?? 0,
 			});
 			const advice = engine.suggest(f, state.rung, policy);
 

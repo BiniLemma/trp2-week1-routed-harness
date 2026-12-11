@@ -1,5 +1,5 @@
 {
-  "version": "test-1.0.0",
+  "version": "test-1.1.0",
   "updated": "2026-12-11",
   "description": "Routing policy for the Copperline Pi router. POLICY.md explains every field in plain words.",
   "engine": "rules",
@@ -102,5 +102,6 @@
   },
   "subtask": {
     "default_rung": 0
-  }
+  },
+  "first_call_overhead_tokens": 1400
 }

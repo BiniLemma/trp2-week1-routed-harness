@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "updated": "2026-12-11",
   "description": "Routing policy for the Copperline Pi router. POLICY.md explains every field in plain words.",
   "engine": "rules",
@@ -9,7 +9,12 @@
       "id": "gemini-4-hydrogen",
       "label": "Gemini 4 Hydrogen",
       "tier": 3,
-      "reference_price_usd_per_mtok": { "input": 1.5, "output": 7.5, "cache_read": 0.075, "cache_write_multiplier": 1.0 },
+      "reference_price_usd_per_mtok": {
+        "input": 1.5,
+        "output": 7.5,
+        "cache_read": 0.075,
+        "cache_write_multiplier": 1.0
+      },
       "cache_ttl_seconds": 300,
       "price_source": "Google AI Studio pricing page for gemini-4-hydrogen, paid tier, checked 2026-12-09 (screenshot interim/evidence/google-pricing-gemini-4-hydrogen.png). Implicit caching only: no cache-write premium, so the multiplier is 1.0.",
       "cache_ttl_source": "ASSUMPTION: Google documents implicit caching without a fixed lifetime; 300 s is used until our own logs show otherwise."
@@ -19,17 +24,38 @@
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "label": "Nemotron 3 Ultra (free)",
       "tier": 1,
-      "reference_price_usd_per_mtok": { "input": 0.5, "output": 2.2, "cache_read": 0.1, "cache_write_multiplier": 1.0 },
-      "cache_ttl_seconds": 300,
+      "reference_price_usd_per_mtok": {
+        "input": 0.5,
+        "output": 2.2,
+        "cache_read": 0.1,
+        "cache_write_multiplier": 1.0
+      },
+      "cache_ttl_seconds": 0,
       "price_source": "OpenRouter page for nvidia/nemotron-3-ultra-550b-a55b (paid endpoint, used as the reference price for the free endpoint), checked 2026-12-11. Pi 1.8.0's bundled catalog lists output at 2.15; see KNOWN_GAPS.md.",
-      "cache_ttl_source": "ASSUMPTION: not documented for the free endpoint; 300 s until our logs show otherwise."
+      "cache_ttl_source": "OBSERVED: smoke run on 11 Dec 2026 (smoke/, task BerriAI__litellm-14715) reported 0 cache-read tokens on 4 consecutive Nemotron :free calls with a growing shared prefix, so the router treats this endpoint as never warm (lifetime 0). Policy 1.0.0 assumed 300 s."
     }
   },
   "ladder": [
-    { "rung": 0, "model": "cheap", "effort": "medium" },
-    { "rung": 1, "model": "cheap", "effort": "high" },
-    { "rung": 2, "model": "strong", "effort": "medium" },
-    { "rung": 3, "model": "strong", "effort": "high" }
+    {
+      "rung": 0,
+      "model": "cheap",
+      "effort": "medium"
+    },
+    {
+      "rung": 1,
+      "model": "cheap",
+      "effort": "high"
+    },
+    {
+      "rung": 2,
+      "model": "strong",
+      "effort": "medium"
+    },
+    {
+      "rung": 3,
+      "model": "strong",
+      "effort": "high"
+    }
   ],
   "start_rung": 0,
   "pinned_rung_when_off": 2,
@@ -37,7 +63,14 @@
   "max_strong_calls_per_task": 8,
   "latency_target_seconds_per_call": 60,
   "floors": [
-    { "name": "sensitive_paths", "patterns": ["payments/", "auth/"], "min_rung": 2 }
+    {
+      "name": "sensitive_paths",
+      "patterns": [
+        "payments/",
+        "auth/"
+      ],
+      "min_rung": 2
+    }
   ],
   "step_up": {
     "failed_tool_results_in_window": 2,
@@ -55,9 +88,33 @@
     "max_switch_premium": 3.0
   },
   "provider_errors": {
-    "fallback_patterns": ["429", "503", "413", "rate limit", "RESOURCE_EXHAUSTED", "overloaded", "quota", "too large", "UNAVAILABLE"]
+    "fallback_patterns": [
+      "429",
+      "503",
+      "413",
+      "rate limit",
+      "RESOURCE_EXHAUSTED",
+      "overloaded",
+      "quota",
+      "too large",
+      "UNAVAILABLE"
+    ]
   },
   "subtask": {
     "default_rung": 0
-  }
+  },
+  "first_call_overhead_tokens": 1400,
+  "first_call_overhead_source": "OBSERVED: same smoke run. Pi reported 2,651 prompt tokens on the first call while the system and user messages were about 1,230 tokens; the rest is the tool definitions, which the router cannot see. Used only before the first reported usage.",
+  "changelog": [
+    {
+      "version": "1.1.0",
+      "date": "2026-12-11",
+      "change": "cheap.cache_ttl_seconds 300 -> 0 and first_call_overhead_tokens 1400, from the smoke run (before any held-out run)."
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-11",
+      "change": "First version."
+    }
+  ]
 }

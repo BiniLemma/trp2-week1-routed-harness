@@ -22,6 +22,7 @@ export interface Policy {
 	ladder: Rung[];
 	start_rung: number;
 	pinned_rung_when_off: number;
+	first_call_overhead_tokens?: number;
 	cost_ceiling_per_task_usd: number;
 	max_strong_calls_per_task: number;
 	latency_target_seconds_per_call: number;

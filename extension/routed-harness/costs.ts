@@ -101,6 +101,7 @@ export function estimateSwitch(args: {
 	const { current, target, prefixTokens, newTokens, expectedOutputTokens, idleSeconds, horizon } = args;
 	let coldReason: string | null = args.cacheResetReason;
 	if (!coldReason && !args.currentAnsweredLast) coldReason = "current model did not answer the last call";
+	if (!coldReason && current.cache_ttl_seconds <= 0) coldReason = `${current.label} reports no cache reads (lifetime 0 in policy)`;
 	if (!coldReason && idleSeconds === null) coldReason = "first call of the session";
 	if (!coldReason && idleSeconds !== null && idleSeconds > current.cache_ttl_seconds) coldReason = `idle ${Math.round(idleSeconds)} s > cache lifetime ${current.cache_ttl_seconds} s`;
 	const warm = coldReason === null;
@@ -110,8 +111,8 @@ export function estimateSwitch(args: {
 		? stayNext
 		: nextCallCost(target, prefixTokens, newTokens, expectedOutputTokens, false);
 	const perCallNewTokens = Math.max(newTokens, 500);
-	const stayWarm = nextCallCost(current, prefixTokens, perCallNewTokens, expectedOutputTokens, true);
-	const targetWarm = nextCallCost(target, prefixTokens, perCallNewTokens, expectedOutputTokens, true);
+	const stayWarm = nextCallCost(current, prefixTokens, perCallNewTokens, expectedOutputTokens, current.cache_ttl_seconds > 0);
+	const targetWarm = nextCallCost(target, prefixTokens, perCallNewTokens, expectedOutputTokens, target.cache_ttl_seconds > 0);
 	const stayHorizon = stayNext + Math.max(0, horizon - 1) * stayWarm;
 	const switchHorizon = switchNext + Math.max(0, horizon - 1) * targetWarm;
 

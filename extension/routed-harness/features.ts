@@ -61,14 +61,18 @@ export function approxTokens(text: string): number {
 
 function messageChars(message: Message): number {
 	const anyMsg = message as any;
-	if (anyMsg.role === "system") return String(anyMsg.content ?? anyMsg.text ?? "").length;
+	if (anyMsg.role === "system") {
+		// Pi 1.8 system messages may carry their text in `sections` (preamble, tools, rules, docs, cwd).
+		const text = typeof anyMsg.content === "string" ? anyMsg.content : "";
+		return text.length + (anyMsg.sections ? JSON.stringify(anyMsg.sections).length : 0);
+	}
 	return textOf(anyMsg.content).length;
 }
 
 export function extractFeatures(
 	messages: readonly Message[],
 	reason: string,
-	opts: { window: number; sensitivePatterns: string[]; now: number; failedMessage?: any },
+	opts: { window: number; sensitivePatterns: string[]; now: number; failedMessage?: any; firstCallOverheadTokens?: number },
 ): Features {
 	let callIndex = 0;
 	let lastAssistantIdx = -1;
@@ -100,6 +104,8 @@ export function extractFeatures(
 		}
 	} else {
 		for (const m of messages) prefixTokens += Math.ceil(messageChars(m) / 4);
+		// Tool definitions are sent by Pi but are not in `messages`; add the observed overhead.
+		prefixTokens += opts.firstCallOverheadTokens ?? 0;
 		newTokens = prefixTokens;
 	}
 

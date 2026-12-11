@@ -1,0 +1,30 @@
+{
+  "type": "receipt",
+  "policy_version": "1.0.0",
+  "calls": 5,
+  "subtask_calls": 0,
+  "switches": 0,
+  "model_mix": {
+    "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+      "calls": 5,
+      "input": 14513,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 458,
+      "reference_usd": 0.008263
+    }
+  },
+  "actual_spend_usd": 0,
+  "reference_spend_usd": 0.008264,
+  "reference_spend_parts_usd": {
+    "cached_input": 0,
+    "uncached_input": 0.007257,
+    "output": 0.001008
+  },
+  "cache_hit_rate": 0,
+  "estimated_cost_if_pinned_to_A_usd": 0.025205,
+  "estimated_cost_if_pinned_to_A_label": "ESTIMATE: the same token counts priced at Gemini 4 Hydrogen reference prices; a pinned run would differ",
+  "ts": "2026-12-11T20:10:49.248Z",
+  "session_id": "01a266ba-6b29-7431-982d-2a2295ee10c9",
+  "task_id": null
+}

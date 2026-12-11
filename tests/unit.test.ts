@@ -130,3 +130,15 @@ test("price gap between the pool's models is at least 3x on input and output", (
 	assert.ok(s.input / c.input >= 3, `input ratio ${s.input / c.input}`);
 	assert.ok(s.output / c.output >= 3, `output ratio ${s.output / c.output}`);
 });
+
+test("policy 1.1.0: the free Nemotron endpoint is never treated as warm (observed 0 cache reads)", () => {
+	const e = estimateSwitch({ current: cheap, target: strong, prefixTokens: 30_000, newTokens: 500, expectedOutputTokens: 300, idleSeconds: 2, currentAnsweredLast: true, cacheResetReason: null, horizon: 6 });
+	assert.equal(e.cache_warm, false);
+	assert.match(e.cache_cold_reason ?? "", /no cache reads/);
+});
+
+test("first-call prefix counts Pi's system sections plus the tool-definition overhead", () => {
+	const sys = { role: "system", content: "", sections: { preamble: "x".repeat(2000) } };
+	const f = extractFeatures([sys, { role: "user", content: "y".repeat(400), timestamp: 0 }] as any, "user", { window: 6, sensitivePatterns: patterns, now: 0, firstCallOverheadTokens: 1400 });
+	assert.ok(f.prefixTokens >= 1400 + 500 + 100, `prefix ${f.prefixTokens}`);
+});
