@@ -1,0 +1,10 @@
+{
+  "name": "routed-harness",
+  "version": "1.0.0",
+  "description": "Cache-aware model router for the Pi coding agent (TRP2 Week 1, Binyam Lemma)",
+  "type": "module",
+  "license": "MIT",
+  "pi": {
+    "extensions": ["./index.ts"]
+  }
+}

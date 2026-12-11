@@ -1,0 +1,5 @@
+node_modules/
+.routed/
+__pycache__/
+*.pyc
+.env
