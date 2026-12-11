@@ -94,7 +94,7 @@ def trial_task_name(result: dict, trial: Path) -> str:
 
 def match_id(task_name: str, ids: list[str]) -> str | None:
     for i in ids:
-        if task_name == i or i in task_name:
+        if task_name == i or task_name.endswith("/" + i):
             return i
     return None
 
