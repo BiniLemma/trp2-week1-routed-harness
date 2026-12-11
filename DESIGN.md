@@ -37,6 +37,14 @@ The engine's answer is advice. `decide()` applies the cost ceiling, the strong-c
 | Between LLM calls | `route()` before every call | The full conversation, exactly as Pi assembled it | Staying keeps the prompt cache. Switching re-sends the whole prefix uncached on the new provider (priced below). |
 | Sub-task | The `routed_subtask` tool | A **written spec** only: goal, known facts, files, done-when (`subtask.ts`). No parent history. | A cold start of about spec-size tokens. The parent's cache is untouched. This is a cheap moment to use another model. |
 
+**Why each spec field.** The sub-task never sees the parent's history, so the spec must carry what the history would have given it:
+- `goal` says what to produce, so the child does not guess the task.
+- `known_facts` holds what the parent already found (errors, locations, constraints), so the child does not spend calls rediscovering it. That would cost tokens on a cold cache.
+- `files` names where to look, so the child starts in the right place.
+- `done_when` gives a stopping test, so the child ends instead of wandering.
+
+The spec is only about spec-size tokens, so starting cold on a different model costs little. That is why the sub-task is where switching is cheapest.
+
 The sub-task child is a fresh `pi --mode json -p --no-session` process, pinned to the policy's choice (`subtask.default_rung`, raised by floors). The parent writes one decision record for it, with the spec, the summed usage and what was not passed.
 
 ## 4. Switch-cost model (`costs.ts`)

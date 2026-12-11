@@ -200,6 +200,57 @@ def attach_outcomes(best_tasks: dict) -> int:
     return n
 
 
+def estimate_vs_actual(best_tasks: dict) -> dict:
+    """Compare each decision's pre-call estimate with the usage the provider reported for that call."""
+    rows = []
+    for tid, t in best_tasks.items():
+        for f in sorted(glob.glob(str(ROOT / t["trial_dir"] / "agent" / "routed" / "decisions-*.jsonl"))):
+            for line in open(f, encoding="utf-8"):
+                rec = json.loads(line)
+                if rec.get("type") != "decision" or rec.get("level") != "call" or not rec.get("usage"):
+                    continue
+                u, e = rec["usage"], rec["estimate"]
+                if u.get("stop_reason") == "error":
+                    continue
+                prompt = u["uncached_input"] + u["cache_read"] + u["cache_write"]
+                rows.append({
+                    "task_id": tid, "id": rec["id"], "switched": rec["switched"], "rule": rec["policy"]["rule_fired"],
+                    "model": u["provider"] + "/" + u["model"],
+                    "estimated_usd": rec.get("estimate_for_chosen_usd"), "actual_reference_usd": u["reference_cost_usd"],
+                    "estimated_prefix_tokens": e["prefix_tokens"], "reported_prompt_tokens": prompt,
+                    "predicted_warm": e["cache_warm"] if not rec["switched"] else False,
+                    "reported_cache_read": u["cache_read"],
+                })
+    if not rows:
+        return {"n": 0}
+    est = sum(r["estimated_usd"] or 0 for r in rows)
+    act = sum(r["actual_reference_usd"] for r in rows)
+    abs_err = [abs((r["estimated_usd"] or 0) - r["actual_reference_usd"]) for r in rows]
+    tok_ratio = [r["reported_prompt_tokens"] / r["estimated_prefix_tokens"] for r in rows if r["estimated_prefix_tokens"]]
+    warm = [r for r in rows if r["predicted_warm"] and r["reported_prompt_tokens"] > 0]
+    warm_hit = [r for r in warm if r["reported_cache_read"] > 0]
+    cold = [r for r in rows if not r["predicted_warm"] and r["reported_prompt_tokens"] > 0]
+    cold_hit = [r for r in cold if r["reported_cache_read"] > 0]
+    by_model = {}
+    for r in rows:
+        m = by_model.setdefault(r["model"], {"calls": 0, "calls_with_cache_read": 0, "cache_read": 0, "prompt": 0})
+        m["calls"] += 1
+        m["calls_with_cache_read"] += 1 if r["reported_cache_read"] > 0 else 0
+        m["cache_read"] += r["reported_cache_read"]
+        m["prompt"] += r["reported_prompt_tokens"]
+    return {
+        "n": len(rows),
+        "sum_estimated_usd": round(est, 6), "sum_actual_reference_usd": round(act, 6),
+        "total_drift_pct": round((est - act) / act * 100, 1) if act else None,
+        "mean_abs_error_usd": round(sum(abs_err) / len(abs_err), 6),
+        "median_reported_over_estimated_prompt_tokens": round(statistics.median(tok_ratio), 3) if tok_ratio else None,
+        "predicted_warm_calls": len(warm), "predicted_warm_with_cache_read": len(warm_hit),
+        "predicted_cold_calls": len(cold), "predicted_cold_with_cache_read": len(cold_hit),
+        "by_model": by_model,
+        "switch_rows": [r for r in rows if r["switched"]],
+    }
+
+
 def fmt(v, kind="usd"):
     if v is None:
         return "n/a"
@@ -220,6 +271,23 @@ def main() -> int:
     n_traced = attach_outcomes(per_task["Best"])
     out = ROOT / "results"
     out.mkdir(exist_ok=True)
+    eva = estimate_vs_actual(per_task["Best"])
+    (out / "estimate_vs_actual.json").write_text(json.dumps(eva, indent=2) + "\n")
+    if eva.get("n"):
+        lines = ["| Measure | Value |", "|---|---|",
+                 f"| Routed calls compared | {eva['n']} |",
+                 f"| Sum of pre-call estimates (reference $) | {eva['sum_estimated_usd']:.4f} |",
+                 f"| Sum of costs from reported usage (reference $) | {eva['sum_actual_reference_usd']:.4f} |",
+                 f"| Total drift (estimate vs reported) | {eva['total_drift_pct']}% |",
+                 f"| Mean absolute error per call ($) | {eva['mean_abs_error_usd']:.6f} |",
+                 f"| Median reported prompt tokens / estimated prefix | {eva['median_reported_over_estimated_prompt_tokens']} |",
+                 f"| Calls predicted warm that reported cache reads | {eva['predicted_warm_with_cache_read']} of {eva['predicted_warm_calls']} |",
+                 f"| Calls predicted cold that reported cache reads | {eva['predicted_cold_with_cache_read']} of {eva['predicted_cold_calls']} |"]
+        lines += ["", "| Model | Calls | Calls with cache reads | Cache reads / prompt tokens |", "|---|---|---|---|"]
+        for k, m in eva["by_model"].items():
+            lines.append(f"| {k} | {m['calls']} | {m['calls_with_cache_read']} | {(m['cache_read'] / m['prompt'] * 100 if m['prompt'] else 0):.1f}% |")
+        (out / "estimate_vs_actual.md").write_text("\n".join(lines) + "\n")
+        print("\n".join(lines))
     (out / "results.json").write_text(json.dumps({"held_out_ids": ids, "summary": summary, "per_task": per_task, "reference_prices": {k: v["reference_price_usd_per_mtok"] for k, v in SPECS.items()}, "policy_version": POLICY["version"]}, indent=2) + "\n")
     rows = [
         ("Tasks passed / held-out total", lambda s: f"{s['passed']} / {s['held_out_total']}"),
