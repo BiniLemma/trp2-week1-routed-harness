@@ -61,6 +61,51 @@ Google's documentation says that tool calls the API did not generate itself, for
 
 The fix came after the held-out runs. Best made no switches there, so those results are unchanged (KNOWN_GAPS #20).
 
-## Run 2: after the fix
+## Run 2: `demo/demo-best-20261212-123923` (plugin 1.0.1, after the fix)
 
-Not run yet. If a second demo run is added, it is listed here with its decision records. Until then, the fix is tested only offline.
+Same task, same demo policy, same 12-turn limit. Reward 0 (the task was not solved in 12 turns), no exceptions.
+
+| Call | Rule fired | Model and effort | Router's estimate | Reported (reference $) | Input tokens (uncached / cache read) |
+|---|---|---|---|---|---|
+| 0 | `stay` | Nemotron, medium | $0.003056 | $0.001634 | 2,652 / 0 |
+| 1 | `stay` | Nemotron, medium | $0.001875 | $0.001922 | 3,588 / 0 |
+| 2 | `stay` | Nemotron, medium | $0.002330 | $0.002933 | 5,311 / 0 |
+| 3 | `step_up` (effort only) | Nemotron, high | $0.001244 | $0.001205 | 1,072 / 4,384 |
+| 4 | `no_switch_hysteresis` | Nemotron, high | $0.001335 | $0.001314 | 1,400 / 4,384 |
+| 5 | **`step_up` (model switch)** | **Hydrogen, medium** | $0.009533 | **$0.008328 (answered)** | 5,212 / 0 |
+| 6 | `no_switch_hysteresis` | Hydrogen, medium | $0.001943 | $0.005889 | 2,968 / 3,163 |
+| 7 | `step_up` (effort only) | Hydrogen, high | $0.003559 | $0.012114 | 7,411 / 0 |
+| 8 | `stay` | Hydrogen, high | $0.003532 | $0.006531 | 3,716 / 5,362 |
+| 9 | `stay` | Hydrogen, high | $0.003112 | $0.006482 | 3,510 / 7,029 |
+| 10 | `stay` | Hydrogen, high | $0.001962 | $0.005068 | 2,484 / 8,490 |
+| 11 | `stay` | Hydrogen, high | $0.003237 | $0.008073 | 3,201 / 8,925 |
+| 12 | `stay` | Hydrogen, high | $0.005640 | none: stopped at the turn limit (`aborted`) | 0 / 0 |
+
+### What it shows
+
+1. **The fix works against the real API.** Gemini 4 Hydrogen answered call 5 and every call after it. Each of those requests carries `request_patch` with `function_calls_patched: 5`: the five tool calls Nemotron wrote before the switch, and only those. Hydrogen's own later tool calls kept their real signatures.
+2. **The switch took effect on the call it was chosen for.** Call 5's `usage.model` is `gemini-4-hydrogen`, the model in `policy.to` (CLAIMS C2).
+3. **The switch decision, priced before the call:** the prefix was 5,955 tokens and idle time 2 s against a 300 s lifetime, so the Nemotron cache counted as warm. Staying would have cost $0.001400 and switching $0.009533, 6.8× more, because the whole prefix is re-sent uncached at Hydrogen's price. The engine's confidence was 0.75 again, so `no_switch_premium` did not apply. The switch call itself was estimated within 14% ($0.009533 against $0.008328).
+4. **Nemotron's cache blocks behaved as modelled.** Once the prefix passed 4,384 tokens (calls 3 and 4), Nemotron read exactly one 4,384-token block, as policy 1.2.0 predicts.
+5. **The estimates for Hydrogen after the switch were far too low.** For calls 6–11 the router estimated $0.017345 in total, and the reported usage was $0.044157, so it under-estimated by 61%. The router assumed Hydrogen would cache almost the whole prefix, as it did in configuration A. Here it cached much less:
+   - Call 6, the first call after the switch, read 3,163 of about 6,100 tokens from cache.
+   - Call 7 changed only the effort (medium → high) and read **0** from cache. That is one observation that an effort change on Gemini may lose the cache (KNOWN_GAPS #5 asked this).
+   - Calls 8–11 read 5,362–8,925 cached tokens, while 2,484–3,716 tokens per call stayed uncached.
+   
+   Why Hydrogen cached less here than in A is not established. Possible reasons: the effort change, Gemini's implicit caching being best effort, or the history Pi re-encoded after the switch. One run cannot separate these.
+6. **Receipt detail:** the receipt counts the aborted call 12 as a Hydrogen call (8 calls, 0 tokens), while `collect_results.py` skips aborted calls. The money figures are not affected.
+
+### Receipt (run 2)
+
+```
+calls: 13 main + 0 in sub-tasks, model switches: 1
+openrouter/nvidia/nemotron-3-ultra-550b-a55b:free: 5 calls, 14023 in / 509 out tokens, 8768 cache read, reference $0.0090
+google/gemini-4-hydrogen: 8 calls (1 aborted), 28502 in / 968 out tokens, 32969 cache read, reference $0.0525
+actual spend: $0.0000 (free tiers)   reference spend: $0.0615   (Pi's own figure: $0.0525)
+cache hit rate: 49.5%
+pinned to A (estimate): $0.0780
+```
+
+Pi's own figure covers only Hydrogen, because Pi's catalog prices the `:free` Nemotron endpoint at $0.
+
+**What this does not show:** whether switching helps. The task failed both with and without the switch, and this is one run on one task.
