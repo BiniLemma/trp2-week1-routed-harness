@@ -1,0 +1,658 @@
+{
+  "held_out_ids": [
+    "nesquena__hermes-webui-330_interface",
+    "pyinfra-dev__pyinfra-1679_interface",
+    "copier-org__copier-2646",
+    "olofk__fusesoc-776_interface",
+    "sigma67__ytmusicapi-909_interface"
+  ],
+  "summary": {
+    "A": {
+      "config": "A",
+      "held_out_total": 5,
+      "tasks_run": 5,
+      "missing_ids": [],
+      "passed": 0,
+      "actual_spend_usd": 0.0,
+      "pi_catalog_cost_usd": 0.324372,
+      "reference_spend_usd": {
+        "cached": 0.013953,
+        "uncached": 0.238457,
+        "output": 0.071962,
+        "total": 0.324372
+      },
+      "reference_cost_per_passed_task_usd": {
+        "cached": null,
+        "uncached": null,
+        "output": null,
+        "total": null
+      },
+      "cache_hit_rate": 0.5392,
+      "median_latency_per_call_s": 3.95,
+      "median_wall_clock_per_task_s": 68.5,
+      "mean_wall_clock_per_task_s": 93.0,
+      "switches": 0,
+      "calls": 35,
+      "failed_calls": 3,
+      "tasks_with_exception": []
+    },
+    "B": {
+      "config": "B",
+      "held_out_total": 5,
+      "tasks_run": 5,
+      "missing_ids": [],
+      "passed": 0,
+      "actual_spend_usd": 0.0,
+      "pi_catalog_cost_usd": 0.0,
+      "reference_spend_usd": {
+        "cached": 0.00833,
+        "uncached": 0.083045,
+        "output": 0.007355,
+        "total": 0.09873
+      },
+      "reference_cost_per_passed_task_usd": {
+        "cached": null,
+        "uncached": null,
+        "output": null,
+        "total": null
+      },
+      "cache_hit_rate": 0.334,
+      "median_latency_per_call_s": 2.8,
+      "median_wall_clock_per_task_s": 26.5,
+      "mean_wall_clock_per_task_s": 25.8,
+      "switches": 0,
+      "calls": 35,
+      "failed_calls": 0,
+      "tasks_with_exception": []
+    },
+    "Best": {
+      "config": "Best",
+      "held_out_total": 5,
+      "tasks_run": 5,
+      "missing_ids": [],
+      "passed": 0,
+      "actual_spend_usd": 0.0,
+      "pi_catalog_cost_usd": 0.0,
+      "reference_spend_usd": {
+        "cached": 0.007891,
+        "uncached": 0.085942,
+        "output": 0.007003,
+        "total": 0.100835
+      },
+      "reference_cost_per_passed_task_usd": {
+        "cached": null,
+        "uncached": null,
+        "output": null,
+        "total": null
+      },
+      "cache_hit_rate": 0.3146,
+      "median_latency_per_call_s": 2.27,
+      "median_wall_clock_per_task_s": 20.7,
+      "mean_wall_clock_per_task_s": 20.5,
+      "switches": 0,
+      "calls": 35,
+      "failed_calls": 0,
+      "tasks_with_exception": []
+    }
+  },
+  "per_task": {
+    "A": {
+      "nesquena__hermes-webui-330_interface": {
+        "task_id": "nesquena__hermes-webui-330_interface",
+        "trial_dir": "runs/A/A-20261211-235215/nesquena__hermes-webui-330_inter__UtYeFLF",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 42.606929063797,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 34528,
+          "cache_read": 94475,
+          "cache_write": 0,
+          "output": 1808
+        },
+        "calls_by_model": {
+          "google/gemini-4-hydrogen": 7
+        },
+        "latencies_s": [
+          3.868000030517578,
+          2.197999954223633,
+          4.36899995803833,
+          16.65499997138977,
+          2.738999843597412,
+          3.6389999389648438,
+          4.0329999923706055
+        ],
+        "actual_usd": 0.072437625,
+        "reference_usd": {
+          "cached": 0.007085625,
+          "uncached": 0.051792,
+          "output": 0.01356
+        }
+      },
+      "pyinfra-dev__pyinfra-1679_interface": {
+        "task_id": "pyinfra-dev__pyinfra-1679_interface",
+        "trial_dir": "runs/A/A-20261211-235215/pyinfra-dev__pyinfra-1679_interf__ngBwEgK",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 145.68684101104736,
+        "calls": 7,
+        "failed_calls": 3,
+        "switches": 0,
+        "usage": {
+          "input": 17084,
+          "cache_read": 7420,
+          "cache_write": 0,
+          "output": 642
+        },
+        "calls_by_model": {
+          "google/gemini-4-hydrogen": 7
+        },
+        "latencies_s": [
+          4.635999917984009,
+          5.4039998054504395,
+          7.609999895095825,
+          31.587000131607056
+        ],
+        "actual_usd": 0.0309975,
+        "reference_usd": {
+          "cached": 0.0005565,
+          "uncached": 0.025626000000000003,
+          "output": 0.004815
+        }
+      },
+      "copier-org__copier-2646": {
+        "task_id": "copier-org__copier-2646",
+        "trial_dir": "runs/A/A-20261212-002728/copier-org__copier-2646__xvfogNA",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 43.810056924819946,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 20616,
+          "cache_read": 10438,
+          "cache_write": 0,
+          "output": 981
+        },
+        "calls_by_model": {
+          "google/gemini-4-hydrogen": 7
+        },
+        "latencies_s": [
+          3.4760000705718994,
+          1.5099999904632568,
+          2.447000026702881,
+          4.2809998989105225,
+          3.127000093460083,
+          3.24399995803833,
+          4.336999893188477
+        ],
+        "actual_usd": 0.03906435,
+        "reference_usd": {
+          "cached": 0.00078285,
+          "uncached": 0.030924,
+          "output": 0.0073575
+        }
+      },
+      "olofk__fusesoc-776_interface": {
+        "task_id": "olofk__fusesoc-776_interface",
+        "trial_dir": "runs/A/A-20261212-002728/olofk__fusesoc-776_interface__FjCTVpi",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 164.3874900341034,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 38795,
+          "cache_read": 63758,
+          "cache_write": 0,
+          "output": 4535
+        },
+        "calls_by_model": {
+          "google/gemini-4-hydrogen": 7
+        },
+        "latencies_s": [
+          73.52499985694885,
+          3.0290000438690186,
+          2.187999963760376,
+          12.194000005722046,
+          2.866999864578247,
+          2.371000051498413,
+          20.336000204086304
+        ],
+        "actual_usd": 0.09698685,
+        "reference_usd": {
+          "cached": 0.004781849999999999,
+          "uncached": 0.0581925,
+          "output": 0.0340125
+        }
+      },
+      "sigma67__ytmusicapi-909_interface": {
+        "task_id": "sigma67__ytmusicapi-909_interface",
+        "trial_dir": "runs/A/A-20261212-112557/sigma67__ytmusicapi-909_interfac__z6CSWQ2",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 68.48900604248047,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 47948,
+          "cache_read": 9945,
+          "cache_write": 0,
+          "output": 1629
+        },
+        "calls_by_model": {
+          "google/gemini-4-hydrogen": 7
+        },
+        "latencies_s": [
+          6.297000169754028,
+          2.7710001468658447,
+          1.9830000400543213,
+          6.888999938964844,
+          12.308000087738037,
+          2.0820000171661377,
+          4.263999938964844
+        ],
+        "actual_usd": 0.084885375,
+        "reference_usd": {
+          "cached": 0.000745875,
+          "uncached": 0.071922,
+          "output": 0.012217500000000001
+        }
+      }
+    },
+    "B": {
+      "copier-org__copier-2646": {
+        "task_id": "copier-org__copier-2646",
+        "trial_dir": "runs/B/B-20261211-235457/copier-org__copier-2646__XrcYobG",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 26.538636922836304,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 18122,
+          "cache_read": 13152,
+          "cache_write": 0,
+          "output": 595
+        },
+        "calls_by_model": {
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": 7
+        },
+        "latencies_s": [
+          4.579999923706055,
+          2.1760001182556152,
+          3.2149999141693115,
+          2.9730000495910645,
+          1.7749998569488525,
+          2.0319998264312744,
+          8.440000057220459
+        ],
+        "actual_usd": 0.0,
+        "reference_usd": {
+          "cached": 0.0013152,
+          "uncached": 0.009061,
+          "output": 0.001309
+        }
+      },
+      "nesquena__hermes-webui-330_interface": {
+        "task_id": "nesquena__hermes-webui-330_interface",
+        "trial_dir": "runs/B/B-20261211-235457/nesquena__hermes-webui-330_inter__j5BjTwk",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 20.875123023986816,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 55782,
+          "cache_read": 21920,
+          "cache_write": 0,
+          "output": 474
+        },
+        "calls_by_model": {
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": 7
+        },
+        "latencies_s": [
+          5.506999969482422,
+          2.2869999408721924,
+          2.4790000915527344,
+          1.3580000400543213,
+          2.5420000553131104,
+          3.0869998931884766,
+          2.234999895095825
+        ],
+        "actual_usd": 0.0,
+        "reference_usd": {
+          "cached": 0.0021920000000000004,
+          "uncached": 0.027891,
+          "output": 0.0010428000000000002
+        }
+      },
+      "olofk__fusesoc-776_interface": {
+        "task_id": "olofk__fusesoc-776_interface",
+        "trial_dir": "runs/B/B-20261211-235457/olofk__fusesoc-776_interface__deU5b4Q",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 29.63257908821106,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 25018,
+          "cache_read": 26304,
+          "cache_write": 0,
+          "output": 726
+        },
+        "calls_by_model": {
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": 7
+        },
+        "latencies_s": [
+          9.016999959945679,
+          2.203000068664551,
+          1.3880000114440918,
+          6.796000003814697,
+          1.871000051498413,
+          1.5840001106262207,
+          5.062000036239624
+        ],
+        "actual_usd": 0.0,
+        "reference_usd": {
+          "cached": 0.0026304,
+          "uncached": 0.012509,
+          "output": 0.0015972000000000002
+        }
+      },
+      "pyinfra-dev__pyinfra-1679_interface": {
+        "task_id": "pyinfra-dev__pyinfra-1679_interface",
+        "trial_dir": "runs/B/B-20261211-235457/pyinfra-dev__pyinfra-1679_interf__p4UYwsg",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 34.30044984817505,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 35373,
+          "cache_read": 8768,
+          "cache_write": 0,
+          "output": 1066
+        },
+        "calls_by_model": {
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": 7
+        },
+        "latencies_s": [
+          5.02400016784668,
+          5.830999851226807,
+          1.565000057220459,
+          2.9489998817443848,
+          6.566999912261963,
+          8.75,
+          2.1780002117156982
+        ],
+        "actual_usd": 0.0,
+        "reference_usd": {
+          "cached": 0.0008768000000000001,
+          "uncached": 0.0176865,
+          "output": 0.0023452000000000004
+        }
+      },
+      "sigma67__ytmusicapi-909_interface": {
+        "task_id": "sigma67__ytmusicapi-909_interface",
+        "trial_dir": "runs/B/B-20261211-235457/sigma67__ytmusicapi-909_interfac__qcSQSFY",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 17.43767499923706,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 31796,
+          "cache_read": 13152,
+          "cache_write": 0,
+          "output": 482
+        },
+        "calls_by_model": {
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": 7
+        },
+        "latencies_s": [
+          3.0899999141693115,
+          1.562999963760376,
+          2.7980000972747803,
+          1.564000129699707,
+          1.2619998455047607,
+          2.9600000381469727,
+          2.877000093460083
+        ],
+        "actual_usd": 0.0,
+        "reference_usd": {
+          "cached": 0.0013152,
+          "uncached": 0.015898000000000002,
+          "output": 0.0010604
+        }
+      }
+    },
+    "Best": {
+      "copier-org__copier-2646": {
+        "task_id": "copier-org__copier-2646",
+        "trial_dir": "runs/Best/Best-20261212-112744/copier-org__copier-2646__WhjdFay",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 18.883830070495605,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 31594,
+          "cache_read": 17536,
+          "cache_write": 0,
+          "output": 671
+        },
+        "calls_by_model": {
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": 7
+        },
+        "latencies_s": [
+          4.346999883651733,
+          1.312999963760376,
+          2.0149998664855957,
+          2.560999870300293,
+          2.309000015258789,
+          1.9040000438690186,
+          2.2720000743865967
+        ],
+        "actual_usd": 0.0,
+        "reference_usd": {
+          "cached": 0.0017536000000000001,
+          "uncached": 0.015797000000000002,
+          "output": 0.0014762
+        }
+      },
+      "nesquena__hermes-webui-330_interface": {
+        "task_id": "nesquena__hermes-webui-330_interface",
+        "trial_dir": "runs/Best/Best-20261212-112744/nesquena__hermes-webui-330_inter__d8wMhKZ",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 20.697914838790894,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 57931,
+          "cache_read": 21920,
+          "cache_write": 0,
+          "output": 447
+        },
+        "calls_by_model": {
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": 7
+        },
+        "latencies_s": [
+          3.078000068664551,
+          4.247999906539917,
+          2.2930002212524414,
+          1.4479999542236328,
+          1.5199999809265137,
+          2.3919999599456787,
+          3.8510000705718994
+        ],
+        "actual_usd": 0.0,
+        "reference_usd": {
+          "cached": 0.0021920000000000004,
+          "uncached": 0.028965499999999998,
+          "output": 0.0009834000000000002
+        }
+      },
+      "olofk__fusesoc-776_interface": {
+        "task_id": "olofk__fusesoc-776_interface",
+        "trial_dir": "runs/Best/Best-20261212-112744/olofk__fusesoc-776_interface__3EwYkxP",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 24.026283979415894,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 27655,
+          "cache_read": 26304,
+          "cache_write": 0,
+          "output": 1111
+        },
+        "calls_by_model": {
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": 7
+        },
+        "latencies_s": [
+          4.233000040054321,
+          1.810999870300293,
+          2.1720001697540283,
+          3.8480000495910645,
+          1.36899995803833,
+          1.808000087738037,
+          6.874000072479248
+        ],
+        "actual_usd": 0.0,
+        "reference_usd": {
+          "cached": 0.0026304,
+          "uncached": 0.013827500000000001,
+          "output": 0.0024442
+        }
+      },
+      "pyinfra-dev__pyinfra-1679_interface": {
+        "task_id": "pyinfra-dev__pyinfra-1679_interface",
+        "trial_dir": "runs/Best/Best-20261212-112744/pyinfra-dev__pyinfra-1679_interf__EFFCJa7",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 22.2987060546875,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 19314,
+          "cache_read": 8768,
+          "cache_write": 0,
+          "output": 506
+        },
+        "calls_by_model": {
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": 7
+        },
+        "latencies_s": [
+          7.054999828338623,
+          2.199000120162964,
+          1.7750000953674316,
+          2.007999897003174,
+          2.9839999675750732,
+          1.312999963760376,
+          2.9809999465942383
+        ],
+        "actual_usd": 0.0,
+        "reference_usd": {
+          "cached": 0.0008768000000000001,
+          "uncached": 0.009656999999999999,
+          "output": 0.0011132000000000002
+        }
+      },
+      "sigma67__ytmusicapi-909_interface": {
+        "task_id": "sigma67__ytmusicapi-909_interface",
+        "trial_dir": "runs/Best/Best-20261212-112744/sigma67__ytmusicapi-909_interfac__S8FiTKt",
+        "reward": 0.0,
+        "passed": false,
+        "exception": null,
+        "exception_message": null,
+        "agent_wall_clock_s": 16.635740995407104,
+        "calls": 7,
+        "failed_calls": 0,
+        "switches": 0,
+        "usage": {
+          "input": 35389,
+          "cache_read": 4384,
+          "cache_write": 0,
+          "output": 448
+        },
+        "calls_by_model": {
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": 7
+        },
+        "latencies_s": [
+          2.2200000286102295,
+          1.2200000286102295,
+          2.7800002098083496,
+          1.4509999752044678,
+          1.4199998378753662,
+          2.381999969482422,
+          3.197000026702881
+        ],
+        "actual_usd": 0.0,
+        "reference_usd": {
+          "cached": 0.00043840000000000003,
+          "uncached": 0.017694500000000002,
+          "output": 0.0009856
+        }
+      }
+    }
+  },
+  "reference_prices": {
+    "google/gemini-4-hydrogen": {
+      "input": 1.5,
+      "output": 7.5,
+      "cache_read": 0.075,
+      "cache_write_multiplier": 1.0
+    },
+    "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+      "input": 0.5,
+      "output": 2.2,
+      "cache_read": 0.1,
+      "cache_write_multiplier": 1.0
+    }
+  },
+  "policy_version": "1.2.0"
+}

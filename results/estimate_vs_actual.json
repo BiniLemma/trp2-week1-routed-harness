@@ -1,0 +1,21 @@
+{
+  "n": 35,
+  "sum_estimated_usd": 0.099659,
+  "sum_actual_reference_usd": 0.100837,
+  "total_drift_pct": -1.2,
+  "mean_abs_error_usd": 0.00055,
+  "median_reported_over_estimated_prompt_tokens": 1.006,
+  "predicted_warm_calls": 30,
+  "predicted_warm_with_cache_read": 10,
+  "predicted_cold_calls": 5,
+  "predicted_cold_with_cache_read": 0,
+  "by_model": {
+    "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+      "calls": 35,
+      "calls_with_cache_read": 10,
+      "cache_read": 78912,
+      "prompt": 250795
+    }
+  },
+  "switch_rows": []
+}
