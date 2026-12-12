@@ -5,7 +5,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(dirname "$HERE")"
 WORK="$(mktemp -d)"
-export ROUTED_POLICY="$HERE/faux-policy.json"
+export ROUTED_POLICY="${ROUTED_POLICY:-$HERE/faux-policy.json}"
 export ROUTED_TRACE_DIR="$WORK/routed"
 export ROUTED_TASK_ID="e2e-faux"
 # Use an empty Pi config folder, so a globally installed copy of the plugin is not loaded twice.

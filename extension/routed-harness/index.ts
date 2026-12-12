@@ -22,10 +22,11 @@ import { callCostUsd, round6 } from "./costs.ts";
 import { getEngine } from "./engines.ts";
 import { extractFeatures } from "./features.ts";
 import { decide, loadPolicy, modelOfRung, type RouterState } from "./policy.ts";
+import { addMissingGeminiSignatures, SKIP_SIGNATURE } from "./crossprovider.ts";
 import { renderSpec, runSubtask } from "./subtask.ts";
 import { buildReceipt, receiptText, specForMessage, splitFromUsage, TraceWriter, type CallRow } from "./trace.ts";
 
-export const PLUGIN_VERSION = "1.0.0";
+export const PLUGIN_VERSION = "1.0.1"; // 1.0.1 (12 Dec, after the held-out runs): Gemini thought-signature fix, crossprovider.ts
 const VIRTUAL_PROVIDER = "routed";
 const VIRTUAL_ID = "auto";
 
@@ -176,13 +177,24 @@ export default function routedHarness(pi: ExtensionAPI) {
 				estimate_for_chosen_usd: d.model_changed ? d.estimate.switch_next_usd : d.estimate.stay_next_usd,
 				context_lost: d.context_lost,
 				cache_reset_reason: resetReason,
-				context_sent: "full conversation as assembled by Pi (the plugin does not rewrite it)",
+				context_sent: "full conversation as assembled by Pi; the only change the plugin can make is request_patch (Gemini thought signatures), recorded below when it happens",
+				request_patch: null as any,
 				usage: null as any,
 				outcome: null as any,
 			};
 			pending = record;
 			return { model, thinkingLevel: d.effort as any, state: newState };
 		},
+	});
+
+	// The only place the plugin changes an outgoing request (see crossprovider.ts and DESIGN.md §5):
+	// Google payloads only, adds the documented skip value to tool calls that carry no thought signature
+	// (written by another provider before a switch). Text, system instruction and tools are not changed.
+	pi.on("before_provider_request", async (event, _ctx) => {
+		const { payload, patched } = addMissingGeminiSignatures(event.payload);
+		if (!patched) return undefined;
+		if (pending) pending.request_patch = { field: "contents[].parts[].thoughtSignature", value: SKIP_SIGNATURE, function_calls_patched: patched, why: "tool calls written by another provider have no Gemini thought signature; without one Gemini 4 returns HTTP 400" };
+		return payload;
 	});
 
 	pi.on("message_end", async (event, ctx) => {

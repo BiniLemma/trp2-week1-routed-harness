@@ -42,7 +42,14 @@ export function defaultPolicyPath(): string {
 	}
 }
 
-export function loadPolicy(path = process.env.ROUTED_POLICY || defaultPolicyPath()): Policy {
+/** ROUTED_POLICY = full path; ROUTED_POLICY_FILE = a file name next to this extension (e.g. policy-demo.json). */
+function policyPathFromEnv(): string {
+	if (process.env.ROUTED_POLICY) return process.env.ROUTED_POLICY;
+	if (process.env.ROUTED_POLICY_FILE) return join(dirname(defaultPolicyPath()), process.env.ROUTED_POLICY_FILE);
+	return defaultPolicyPath();
+}
+
+export function loadPolicy(path = policyPathFromEnv()): Policy {
 	const policy = JSON.parse(readFileSync(path, "utf8")) as Policy;
 	validatePolicy(policy);
 	return policy;

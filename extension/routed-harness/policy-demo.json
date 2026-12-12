@@ -1,0 +1,110 @@
+{
+  "version": "1.2.0-demo",
+  "updated": "2026-12-11",
+  "description": "DEMO ONLY (not used for any held-out run or for RESULTS.md): policy 1.2.0 with step-up triggers that fire sooner, to show a real-provider switch on a non-held-out task. See DEMO.md.",
+  "engine": "rules",
+  "models": {
+    "strong": {
+      "provider": "google",
+      "id": "gemini-4-hydrogen",
+      "label": "Gemini 4 Hydrogen",
+      "tier": 3,
+      "reference_price_usd_per_mtok": {
+        "input": 1.5,
+        "output": 7.5,
+        "cache_read": 0.075,
+        "cache_write_multiplier": 1.0
+      },
+      "cache_ttl_seconds": 300,
+      "price_source": "Google AI Studio pricing page for gemini-4-hydrogen, paid tier, checked 2026-12-09 (screenshot interim/evidence/google-pricing-gemini-4-hydrogen.png). Implicit caching only: no cache-write premium, so the multiplier is 1.0.",
+      "cache_ttl_source": "ASSUMPTION: Google documents implicit caching without a fixed lifetime; 300 s is used until our own logs show otherwise.",
+      "cache_block_tokens": 0
+    },
+    "cheap": {
+      "provider": "openrouter",
+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "label": "Nemotron 3 Ultra (free)",
+      "tier": 1,
+      "reference_price_usd_per_mtok": {
+        "input": 0.5,
+        "output": 2.2,
+        "cache_read": 0.1,
+        "cache_write_multiplier": 1.0
+      },
+      "cache_ttl_seconds": 300,
+      "price_source": "OpenRouter page for nvidia/nemotron-3-ultra-550b-a55b (paid endpoint, used as the reference price for the free endpoint), checked 2026-12-11. Pi 1.8.0's bundled catalog lists output at 2.15; see KNOWN_GAPS.md.",
+      "cache_ttl_source": "OBSERVED: the free endpoint caches in blocks of 4,384 tokens. Configuration B on 11-12 Dec reported cache reads of 4,384, 8,768 and 17,536 tokens once the prefix passed about 4.4K tokens, and 0 below that (which is why the 4.6K-token smoke run saw none). Hits are not guaranteed: some warm calls reported 0. The lifetime of 300 s is an assumption.",
+      "cache_block_tokens": 4384
+    }
+  },
+  "ladder": [
+    {
+      "rung": 0,
+      "model": "cheap",
+      "effort": "medium"
+    },
+    {
+      "rung": 1,
+      "model": "cheap",
+      "effort": "high"
+    },
+    {
+      "rung": 2,
+      "model": "strong",
+      "effort": "medium"
+    },
+    {
+      "rung": 3,
+      "model": "strong",
+      "effort": "high"
+    }
+  ],
+  "start_rung": 0,
+  "pinned_rung_when_off": 2,
+  "cost_ceiling_per_task_usd": 1.0,
+  "max_strong_calls_per_task": 8,
+  "latency_target_seconds_per_call": 60,
+  "floors": [
+    {
+      "name": "sensitive_paths",
+      "patterns": [
+        "payments/",
+        "auth/"
+      ],
+      "min_rung": 2
+    }
+  ],
+  "step_up": {
+    "failed_tool_results_in_window": 1,
+    "window_tool_results": 6,
+    "failing_test_runs": 2,
+    "same_file_edits": 3,
+    "calls_without_progress": 3
+  },
+  "step_down": {
+    "healthy_calls_before_step_down": 2,
+    "expected_remaining_calls": 6
+  },
+  "no_switch": {
+    "min_calls_between_switches": 2,
+    "max_switch_premium": 3.0
+  },
+  "provider_errors": {
+    "fallback_patterns": [
+      "429",
+      "503",
+      "413",
+      "rate limit",
+      "RESOURCE_EXHAUSTED",
+      "overloaded",
+      "quota",
+      "too large",
+      "UNAVAILABLE"
+    ]
+  },
+  "subtask": {
+    "default_rung": 0
+  },
+  "first_call_overhead_tokens": 1400,
+  "first_call_overhead_source": "OBSERVED: same smoke run. Pi reported 2,651 prompt tokens on the first call while the system and user messages were about 1,230 tokens; the rest is the tool definitions, which the router cannot see. Used only before the first reported usage."
+}

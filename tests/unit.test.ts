@@ -145,3 +145,26 @@ test("first-call prefix counts Pi's system sections plus the tool-definition ove
 	const f = extractFeatures([sys, { role: "user", content: "y".repeat(400), timestamp: 0 }] as any, "user", { window: 6, sensitivePatterns: patterns, now: 0, firstCallOverheadTokens: 1400 });
 	assert.ok(f.prefixTokens >= 1400 + 500 + 100, `prefix ${f.prefixTokens}`);
 });
+
+test("cross-provider fix: only signature-less Gemini functionCall parts get the documented skip value", async () => {
+	const { addMissingGeminiSignatures, SKIP_SIGNATURE } = await import("../extension/routed-harness/crossprovider.ts");
+	const payload = {
+		model: "gemini-4-hydrogen",
+		config: { systemInstruction: "sys", tools: [{ functionDeclarations: [] }] },
+		contents: [
+			{ role: "user", parts: [{ text: "fix the bug" }] },
+			{ role: "model", parts: [{ functionCall: { name: "bash", args: { command: "ls" } } }] },
+			{ role: "user", parts: [{ functionResponse: { name: "bash", response: { output: "a" } } }] },
+			{ role: "model", parts: [{ functionCall: { name: "read", args: {} }, thoughtSignature: "REAL" }] },
+		],
+	};
+	const before = JSON.stringify(payload);
+	const { payload: out, patched } = addMissingGeminiSignatures(payload);
+	assert.equal(patched, 1);
+	assert.equal(out.contents[1].parts[0].thoughtSignature, SKIP_SIGNATURE);
+	assert.equal(out.contents[3].parts[0].thoughtSignature, "REAL");
+	assert.deepEqual(out.config, payload.config); // system instruction and tools untouched
+	assert.equal(out.contents[0].parts[0].text, "fix the bug");
+	assert.equal(JSON.stringify(payload), before); // input not mutated
+	assert.equal(addMissingGeminiSignatures({ messages: [] }).patched, 0); // non-Google payloads untouched
+});

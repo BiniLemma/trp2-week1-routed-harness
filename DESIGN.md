@@ -17,7 +17,7 @@
                        trace.ts ───────────▶ one JSONL record per decision (+ receipt per task)
 ```
 
-Pi 1.8.0's **virtual model** API (`pi.registerVirtualModel({ route })`) calls `route()` before every request. It passes the messages, the reason (`user`, `continuation`, `retry` or `direct`) and the router state. Each assistant message records the physical model that answered. The plugin never rewrites the request: no `before_provider_request` hook, and the messages, system prompt and tools are untouched.
+Pi 1.8.0's **virtual model** API (`pi.registerVirtualModel({ route })`) calls `route()` before every request. It passes the messages, the reason (`user`, `continuation`, `retry` or `direct`) and the router state. Each assistant message records the physical model that answered. The plugin does not rewrite the request: messages, system prompt and tools are sent as Pi built them. One exception, added after the held-out runs (§5): on Google requests only, a tool call written by another model gets Google's documented `skip_thought_signature_validator` value, because Gemini 4 rejects it otherwise. No text changes, and each patch is logged as `request_patch`.
 
 ## 2. Engines and the shared interface
 
@@ -83,6 +83,8 @@ Each switch record lists, in `context_lost`:
 - the prompt cache on the old model
 - that model's thinking blocks, which Pi drops after a model change
 - provider-specific tool-call and reasoning formatting, which is re-encoded for the new provider (Google `generateContent` and OpenAI-style chat completions)
+
+The demo (DEMO.md) showed the third item is not only a cost: after Nemotron → Hydrogen, Gemini 4 refused the whole history with HTTP 400, because Nemotron's tool calls carry no Gemini thought signature. `crossprovider.ts` adds the documented skip value to those calls only; Google warns this can weaken the model, which is a real loss of a switch.
 
 A sub-task loses the parent's history by design, and the spec replaces it.
 

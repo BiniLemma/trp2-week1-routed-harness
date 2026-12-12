@@ -60,6 +60,7 @@ bash tests/e2e.sh                                           # real Pi CLI + plug
 | `scripts/` | Install, run, collect results, key check, switch economics |
 | `tests/` | Unit tests and the offline end-to-end test |
 | `HELDOUT.md` | The shared held-out task ids, unchanged |
+| `demo/`, `DEMO.md`, `scripts/run_demo.sh`, `extension/routed-harness/policy-demo.json` | One demo run on a **non**-held-out task with triggers that fire sooner, to show a real-provider switch. Not part of RESULTS.md. |
 | `runs/`, `traces/`, `results/` | Harbor output of A, B and Best; decision records with outcomes; computed figures |
 | `RESULTS.md`, `FAILURES.md`, `CLAIMS.md`, `KNOWN_GAPS.md`, `MEMO.md` | The write-ups |
 | `PREDICTIONS.md` | Committed at the interim (9 Dec), before any held-out run. Not edited since. |
