@@ -59,7 +59,7 @@ All prices come from `policy.json`. Hydrogen uses implicit caching with no write
 **When a switch pays, with our prices and what we observed** (policy 1.2.0; 1,000 new and 500 output tokens per call; `node --experimental-strip-types scripts/switch_economics.ts`).
 
 What we measured:
-- **Hydrogen** caches almost the whole prefix from its third call on. In A's runs, cache reads reached 27,582 tokens, and A's cache hit rate was 66.4%.
+- **Hydrogen** caches almost the whole prefix from its third call on. In A's runs, cache reads reached 27,582 tokens, and A's cache hit rate was 53.9%.
 - **Nemotron :free** caches only **whole blocks of 4,384 tokens**. Reads were 4,384, 8,768 and 17,536, nothing below one block, and some warm calls missed entirely. B's cache hit rate was 33.4%.
 
 `costs.ts` models both: it floors the cached part to `cache_block_tokens` (4,384 for Nemotron, none for Hydrogen).

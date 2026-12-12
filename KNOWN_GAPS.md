@@ -34,7 +34,7 @@ Every gap I know of, including required features that were built but never exerc
 ## Evaluation
 
 12. **Turn limit of 7.** It is the same for A, B and Best, and quota forced it: Hydrogen allows 20 requests a day per project. Every run stopped at the limit and no task passed, so these runs cannot compare quality. The next step is the same three configurations without a turn limit. That needs a fresh day's quota on both providers: OpenRouter's free limit (about 50 calls a day) cannot cover B and Best at 40 or more turns in one day.
-13. **One sample per task, 5 tasks.** Differences of one or two tasks would be noise. None of the claims reaches beyond these runs.
+13. **One sample per task, 5 tasks.** Differences of one or two tasks would be noise. No outcome claim reaches beyond these runs. C2, a mechanism claim, also cites the demo on a non-held-out task and says so.
 14. **Runs were split across days and keys.** A's tasks ran in 3 jobs, on two Google projects (Default, trp2-project-2) and after one daily reset. Best ran on trp2-project-2. All used the same Pi version, model ids and turn limit.
 15. **The step-up thresholds did not fit the turn budget.** "Calls without progress ≥ 8" can never fire in a 7-turn run. "2 failed tool results in the window" never happened. I did not lower the thresholds after seeing the held-out runs, because that would be tuning on the test set. The result is that Best could not escalate.
 16. **No key rotation inside the plugin.** On a 429 or 503, the plugin moves the retry to the other provider (`provider_error_fallback`). Different Google projects were used per run instead. The fallback never fired in the held-out runs: Best had 0 failed calls.

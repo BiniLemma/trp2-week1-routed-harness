@@ -60,6 +60,8 @@ export function validatePolicy(p: Policy): void {
 	if (!p.models?.strong || !p.models?.cheap) throw new Error("policy.json: models.strong and models.cheap are required");
 	if (!Array.isArray(p.ladder) || p.ladder.length === 0) throw new Error("policy.json: ladder is empty");
 	p.ladder.forEach((r, i) => { if (r.rung !== i) throw new Error(`policy.json: ladder[${i}].rung must be ${i}`); });
+	// Allowed models: every rung must name one of the two models in "models"; nothing else can be routed to.
+	p.ladder.forEach((r, i) => { if (r.model !== "cheap" && r.model !== "strong") throw new Error(`policy.json: ladder[${i}].model must be "cheap" or "strong" (the allowed models)`); });
 	for (const f of p.floors) if (f.min_rung < 0 || f.min_rung >= p.ladder.length) throw new Error(`policy.json: floor ${f.name} min_rung out of range`);
 }
 

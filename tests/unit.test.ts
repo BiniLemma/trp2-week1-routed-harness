@@ -168,3 +168,11 @@ test("cross-provider fix: only signature-less Gemini functionCall parts get the 
 	assert.equal(JSON.stringify(payload), before); // input not mutated
 	assert.equal(addMissingGeminiSignatures({ messages: [] }).patched, 0); // non-Google payloads untouched
 });
+
+test("allowed models: a ladder rung naming any other model is rejected when the policy loads", async () => {
+	const { validatePolicy } = await import("../extension/routed-harness/policy.ts");
+	const bad = JSON.parse(JSON.stringify(policy));
+	bad.ladder[1].model = "some-other-model";
+	assert.throws(() => validatePolicy(bad), /allowed models/);
+	assert.doesNotThrow(() => validatePolicy(policy));
+});
